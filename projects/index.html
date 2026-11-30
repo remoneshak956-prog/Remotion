@@ -158,6 +158,9 @@ tr:last-child td{border-bottom:0}
 .rp-t td{padding:10px;border-bottom:1px solid #E6EBF2;vertical-align:top}
 .rp-t tr{break-inside:avoid}
 .rp-t .idx{color:#9AA6B6;font-family:"Poppins";width:22px}
+.rp-t .qty{white-space:nowrap;color:#46556B}.rp-t .qty b{color:#0B1220;font-size:13.5px}.rp-t .qty span{font-size:11px}
+.rp-t tfoot td{border-bottom:0;border-top:2px solid #0B1220;font-weight:700;color:#0B1220;padding-top:12px}
+.rp-t td:nth-child(2){min-width:150px}.rp-t{font-size:12px}.rp-t td,.rp-t th{padding-inline:8px}.rp-t tfoot td{white-space:nowrap}
 .rp-t .pt{font-weight:600;color:#0B1220}.rp-t .ps{font-size:11px;color:#6B7A90;margin-top:2px}
 .rp-st{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 9px;border-radius:99px;background:#EEF3FA;color:#46556B;white-space:nowrap}
 .rp-st.ok{background:#E3F8EF;color:#0C8A56}
@@ -852,6 +855,7 @@ html[lang=en] .ac-v{text-align:left}
       </div>
       <div class="fld full"><label>خلص منه قد إيه <span class="en">Progress — <span class="rangeval" id="pv">0%</span></span></label><input type="range" name="progress" min="0" max="100" step="5" value="0" id="pr"></div>
       <div class="fld"><label>معاد التسليم <span class="en">Deadline</span></label><input type="date" name="due"></div>
+      <div class="fld"><label>عدد الفيديوهات <span class="en">Qty — videos</span></label><input type="number" name="qty" min="0" step="1" inputmode="numeric" placeholder="مثلاً: 3"></div>
       <div class="fld money-only"><label>استلمت فلوس؟ <span class="en">Payment status</span></label>
         <select name="pay"><option value="unpaid">لأ — مدفعش</option><option value="deposit">عربون / جزء</option><option value="paid">آه — مدفوع بالكامل</option></select>
       </div>
@@ -1204,7 +1208,8 @@ function openModal(p){
   editing=p||null; F.reset(); $("#confirm").classList.remove("show"); $("#delBtn").style.display=p?"":"none"; $("#waBtn").style.display=p?"":"none";
   $("#mTitle").textContent=ROLE==="member"?"تفاصيل المشروع":(p?"تعديل المشروع":"مشروع جديد");
   const d=p||{stage:"brief",pay:"unpaid",progress:0,cur:"AED"};
-  ["client","stage","due","pay","total","paid","cur","data","details","progress"].forEach(k=>{if(F.elements[k]) F.elements[k].value=d[k]??""});
+  ["client","stage","due","pay","total","paid","cur","data","details","progress","qty"].forEach(k=>{if(F.elements[k]) F.elements[k].value=d[k]??""});
+  { const g=p&&!(+p.qty)?qtyOf(p):0; F.qty.placeholder=g?`من البريف: ${g}`:"مثلاً: 3"; }
   picked=splitNames(d.name); renderPicker();
   FEES=feesOf(p); whoPicked=p?splitNames(d.assignee):[ME||OWNER_NAME]; renderWho();
   $("#pv").textContent=(F.progress.value||0)+"%";
@@ -1250,7 +1255,7 @@ F.addEventListener("submit",async e=>{
   o.name=picked.join(" + ");
   addWho(); o.assignee=whoPicked.join(" + ");
   if(!o.assignee){ toast("اختار مين شغال عليه"); return; }
-  o.progress=+F.progress.value||0; o.total=F.total.value===""?null:+F.total.value; o.paid=F.paid.value===""?null:+F.paid.value;
+  o.qty=F.qty.value===""?"":Math.max(0,Math.round(+F.qty.value)); o.progress=+F.progress.value||0; o.total=F.total.value===""?null:+F.total.value; o.paid=F.paid.value===""?null:+F.paid.value;
   o.updatedAt=Date.now(); o.updatedBy=ME;
   const id=editing?editing.id:("p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   if(!editing) o.createdAt=Date.now();
@@ -1383,6 +1388,10 @@ $("#waBtn").onclick=()=>{ if(!editing) return; const p={...editing,client:F.elem
 // --- client statement (owner): search a client → report of every project + totals → PDF via print
 const rpBase=c=>String(c||"").split(/["“”«(]|\s[—–-]\s/)[0].trim();
 function rpQ(){return $("#rpClient").value.trim()}
+// videos count: the Qty field, else a number written next to "فيديو / ريل / video" in the brief
+function qtyOf(p){ if(+p.qty) return +p.qty; const t=String(p.details||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+  const m=t.match(/(\d+)\s*(?:x\s*)?(?:فيديوهات|فيديو|ڤيديو|ريلز|ريلات|ريل|كليبات|كليب|videos?|reels?|clips?)/i)||t.match(/(?:عدد\s*(?:ال)?(?:فيديوهات|فيديو)|qty|quantity)\s*[:：-]?\s*(\d+)/i);
+  return m?+m[1]:0; }
 function rpRows(){ const q=rpQ().toLowerCase(); if(!q) return null;
   const f=$("#rpFrom").value, t=$("#rpTo").value, st=$("#rpStatus").value;
   return items.filter(p=>String(p.client||"").toLowerCase().includes(q)).filter(p=>{ const d=pdate(p).slice(0,7);
@@ -1405,15 +1414,17 @@ function renderReport(){
   if(!rows){ $("#rpDoc").innerHTML=`<div class="rp-empty">اكتب اسم العميل فوق — هيطلعلك كشف بكل المشاريع والمبالغ، وتقدر تنزّله PDF.<br><span class="en">Type a client name to build the statement</span></div>`; return; }
   if(!rows.length){ $("#rpDoc").innerHTML=`<div class="rp-empty">مفيش مشاريع للعميل ده في الفترة دي.</div>`; return; }
   const q=rpQ(), team=$("#rpTeam").checked, name=rpName(rows), today=new Date();
-  const tot={}; const add=(c,k,v)=>{(tot[c]=tot[c]||{total:0,paid:0,team:{}})[k]+=v};
+  const tot={}; let tq=0; const add=(c,k,v)=>{(tot[c]=tot[c]||{total:0,paid:0,team:{}})[k]+=v};
   const body=rows.map((p,i)=>{ const c=p.cur||"AED", T=+p.total||0, P=Math.min(+p.paid||0,T||+p.paid||0), B=Math.max(T-(+p.paid||0),0);
     add(c,"total",T); add(c,"paid",+p.paid||0);
     const fees=PAYOUTS.filter(x=>String(x.id).startsWith("pj-"+p.id+"-")); const fo={}; fees.forEach(x=>{fo[x.cur]=(fo[x.cur]||0)+(+x.amount||0)});
     Object.keys(fo).forEach(k=>{tot[c].team[k]=(tot[c].team[k]||0)+fo[k]});
     const title=rpTitle(p,q), svc=String(p.name||"").split(/\s*[+,]\s*/).filter(Boolean).join(" · ");
-    const st=isDone(p)?`<span class="rp-st ok">✓ اتسلّم · Delivered</span>`:`<span class="rp-st">${esc(stageOf(p.stage).ar)}</span>`;
+    const st=isDone(p)?`<span class="rp-st ok">✓ اتسلّم</span>`:`<span class="rp-st">${esc(stageOf(p.stage).ar)}</span>`;
+    const qn=qtyOf(p); tq+=qn;
     return `<tr><td class="idx">${String(i+1).padStart(2,"0")}</td>
       <td><div class="pt">${esc(title||svc||p.client)}</div>${title&&svc?`<div class="ps">${esc(svc)}</div>`:""}</td>
+      <td class="qty">${qn?`<b class="num">${qn}</b> <span>فيديو</span>`:"—"}</td>
       <td>${st}</td><td class="num" style="color:#46556B">${rpD(isDone(p)&&p.deliveredAt?p.deliveredAt:p.due||p.createdAt)}</td>
       <td class="amt">${rpMoney(T,c)}</td><td class="amt">${rpMoney(+p.paid||0,c)}</td>
       <td class="amt bal${B?"":" z"}">${B?rpMoney(B,c):"✓"}</td>${team?`<td class="amt team">${Object.keys(fo).length?Object.keys(fo).map(k=>rpMoney(fo[k],k)).join("<br>"):"—"}</td>`:""}</tr>`; }).join("");
@@ -1434,8 +1445,9 @@ function renderReport(){
         <div>No. ${no}</div><div>Date: ${rpD(today.getTime())}</div>${team?`<div class="rp-int">داخلي · Internal</div>`:""}</div>
     </div>
     <div class="rp-bar"></div>
-    <div class="rp-info"><div><span>العميل · Client</span><b>${esc(name)}</b></div><div><span>الفترة · Period</span><b class="num" style="font-size:13px">${period}</b></div><div><span>المشاريع · Projects</span><b>${rows.length} <small style="font-size:11px;color:#6B7A90;font-weight:500">(اتسلّم ${done})</small></b></div></div>
-    <table class="rp-t"><thead><tr><th>#</th><th>المشروع<small>Project</small></th><th>الحالة<small>Status</small></th><th>التاريخ<small>Date</small></th><th>المبلغ<small>Amount</small></th><th>المدفوع<small>Paid</small></th><th>الباقي<small>Balance</small></th>${team?"<th>التيم<small>Team</small></th>":""}</tr></thead><tbody>${body}</tbody></table>
+    <div class="rp-info"><div><span>العميل · Client</span><b>${esc(name)}</b></div><div><span>الفترة · Period</span><b class="num" style="font-size:13px">${period}</b></div><div><span>المشاريع · الفيديوهات</span><b>${rows.length} <small style="font-size:11px;color:#6B7A90;font-weight:500">مشروع (اتسلّم ${done})</small>${tq?` · ${tq} <small style="font-size:11px;color:#6B7A90;font-weight:500">فيديو</small>`:""}</b></div></div>
+    <table class="rp-t"><thead><tr><th>#</th><th>المشروع<small>Project</small></th><th>الكمية<small>Qty</small></th><th>الحالة<small>Status</small></th><th>التاريخ<small>Date</small></th><th>المبلغ<small>Amount</small></th><th>المدفوع<small>Paid</small></th><th>الباقي<small>Balance</small></th>${team?"<th>التيم<small>Team</small></th>":""}</tr></thead><tbody>${body}</tbody>${(()=>{ const cs=Object.keys(tot); if(cs.length!==1) return tq?`<tfoot><tr><td></td><td>الإجمالي · Total</td><td class="qty"><b class="num">${tq}</b> <span>فيديو</span></td><td colspan="${team?6:5}"></td></tr></tfoot>`:""; const c=cs[0], o=tot[c];
+      return `<tfoot><tr><td></td><td>الإجمالي · Total</td><td class="qty">${tq?`<b class="num">${tq}</b> <span>فيديو</span>`:"—"}</td><td></td><td></td><td class="amt">${rpMoney(o.total,c)}</td><td class="amt">${rpMoney(o.paid,c)}</td><td class="amt">${rpMoney(Math.max(o.total-o.paid,0),c)}</td>${team?`<td class="amt team">${Object.keys(o.team).map(k=>rpMoney(o.team[k],k)).join("<br>")||"—"}</td>`:""}</tr></tfoot>`; })()}</table>
     <div class="rp-sum">${sums}</div>
     <div class="rp-foot"><div><b>شكراً لثقتك 🙏</b>لأي استفسار عن الكشف ده تواصل معانا.</div>
       <div class="en">Remotion — AI Content &amp; Motion Studio<br>myremotion.com · remotioncreative@gmail.com</div></div>
