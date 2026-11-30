@@ -132,6 +132,7 @@ tr:last-child td{border-bottom:0}
 .data a:hover{text-decoration:underline}
 .copy{background:none;border:0;cursor:pointer;color:var(--dim);padding:2px;margin-inline-start:4px}
 .copy:hover{color:var(--mid)}
+.orph{display:inline-block;font-size:10.5px;color:var(--red);border:1px solid color-mix(in srgb,var(--red) 40%,transparent);border-radius:99px;padding:1px 7px;margin-inline-start:4px}
 .dlvc .dlv-cell{display:flex;align-items:center}
 .data .dlv-a{color:var(--green);font-weight:600;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--green) 13%,transparent);max-width:190px}
 .data a.dlv-a:hover{text-decoration:none;background:color-mix(in srgb,var(--green) 22%,transparent)}
@@ -1209,7 +1210,12 @@ $("#delBtn").onclick=()=>$("#confirm").classList.add("show");
 $("#delNo").onclick=()=>$("#confirm").classList.remove("show");
 $("#delYes").onclick=async()=>{
   if(!editing) return; const id=editing.id;
-  $("#confirm").classList.remove("show"); closeModal(); quick("delete",{id},()=>{items=items.filter(x=>x.id!==id)},"اتحذف");
+  $("#confirm").classList.remove("show"); closeModal();
+  // unpaid team fees of this project go with it (paid ones stay as history)
+  const fees=ROLE==="owner"?PAYOUTS.filter(x=>String(x.id).startsWith("pj-"+id+"-")&&!x.paidAt).map(x=>x.id):[];
+  if(!fees.length) return quick("delete",{id},()=>{items=items.filter(x=>x.id!==id)},"اتحذف");
+  items=items.filter(x=>x.id!==id); PAYOUTS=PAYOUTS.filter(x=>!fees.includes(x.id)); renderAll(); toast("اتحذف");
+  (async()=>{ try{ await api("delete",{id}); for(const f of fees) await api("pay_delete",{id:f}); }catch(e){ if(!/PIN|FORBIDDEN/.test(String(e&&e.message))) toast("الحفظ فشل — جرّب تاني"); refresh(); } })();
 };
 
 // --- Google Sheets backend (Apps Script JSON API)
@@ -1793,10 +1799,10 @@ function renderTeam(){
     <td>${t.role==="owner"?"":`<button class="mini" data-tedit="${esc(t.pin)}">تعديل</button> <button class="mini bad" data-tdel="${esc(t.pin)}">مسح</button>`}</td></tr>`).join("");
   $("#pyPerson").innerHTML=TEAM.map(t=>`<option>${esc(t.name)}</option>`).join("")||`<option value="">ضيف عضو الأول</option>`;
   const ps=[...PAYOUTS].sort((a,b)=>(!!a.paidAt-!!b.paidAt)||(b.createdAt-a.createdAt));
-  $("#payBody").innerHTML=ps.length?ps.map(p=>`<tr${p.paidAt?' style="opacity:.6"':''}><td><b>${esc(p.person)}</b></td><td><span class="owe-amt">${fmt(p.amount)} ${esc(p.cur)}</span></td><td>${esc(p.note)||"—"}</td>
+  $("#payBody").innerHTML=ps.length?ps.map(p=>`<tr${p.paidAt?' style="opacity:.6"':''}><td><b>${esc(p.person)}</b></td><td><span class="owe-amt">${fmt(p.amount)} ${esc(p.cur)}</span></td><td>${esc(p.note)||"—"}${/^pj-/.test(p.id)&&!items.some(x=>String(p.id).startsWith("pj-"+x.id+"-"))?` <span class="orph">${L("المشروع اتمسح","Project deleted")}</span>`:""}</td>
     <td style="font-family:Poppins;font-size:12px;color:var(--muted)">${dShort(p.createdAt)}</td>
     <td>${p.paidAt?`<span class="st paid">اتدفع</span> <span style="font-family:Poppins;font-size:11px;color:var(--dim)">${dShort(p.paidAt)}</span>`:`<span class="st due">لسه</span>`}</td>
-    <td>${p.paidAt?`<button class="mini" data-punpaid="${esc(p.id)}">رجّعها لسه</button> <button class="mini bad" data-pdel="${esc(p.id)}">مسح</button>`:`<button class="mini" data-pedit="${esc(p.id)}">تعديل</button> <button class="mini ok" data-ppaid="${esc(p.id)}">اتدفع ✓</button>`}</td></tr>`).join("")
+    <td>${p.paidAt?`<button class="mini" data-punpaid="${esc(p.id)}">رجّعها لسه</button> <button class="mini bad" data-pdel="${esc(p.id)}">مسح</button>`:`<button class="mini" data-pedit="${esc(p.id)}">تعديل</button> <button class="mini ok" data-ppaid="${esc(p.id)}">اتدفع ✓</button> <button class="mini bad" data-pdel="${esc(p.id)}">مسح</button>`}</td></tr>`).join("")
     :`<tr><td colspan="6" style="color:var(--dim)">مفيش مستحقات مسجلة.</td></tr>`;
 }
 const dShort = ms => ms?new Date(+ms).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}):"—";
