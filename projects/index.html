@@ -1416,8 +1416,8 @@ const rpMoney=(n,c)=>`<span class="num">${fmt(n)} <small>${esc(c||"")}</small></
 function rpName(rows){ const q=rpQ(); const cnt={}; rows.forEach(p=>{const b=rpBase(p.client);if(b.toLowerCase().includes(q.toLowerCase()))cnt[b]=(cnt[b]||0)+1});
   return Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]||q; }
 // company line + license under every statement (kept in the Budget sheet as a config row, so it follows you on any device)
-const RC0={ar:"ريموشن كريتيف لتصوير الحفلات والمناسبات",en:"Remotion Creative For Parties & Events Filming",lic:""};
-function rcfg(){ let o={}; const r=BUD.find(x=>x.id==="rcfg"); try{o=JSON.parse(r&&r.note||"{}")}catch{} return {ar:o.ar||RC0.ar,en:o.en||RC0.en,lic:o.lic||""}; }
+const RC0={ar:"ريموشن كريتيف لتصوير الحفلات والمناسبات",en:"Remotion Creative For Parties & Events Filming",lic:"1661721"};
+function rcfg(){ let o={}; const r=BUD.find(x=>x.id==="rcfg"); try{o=JSON.parse(r&&r.note||"{}")}catch{} return {ar:o.ar||RC0.ar,en:o.en||RC0.en,lic:o.lic||RC0.lic}; }
 ["#rcAr","#rcEn","#rcLic"].forEach(s=>$(s).addEventListener("change",()=>{ const o={ar:$("#rcAr").value.trim(),en:$("#rcEn").value.trim(),lic:$("#rcLic").value.trim()};
   const item={id:"rcfg",kind:"pcfg",name:"report settings",cat:"cfg",amount:0,cur:"AED",day:1,until:"",note:JSON.stringify(o),card:"",createdAt:Date.now()};
   quick("bud_save",{item},()=>upsert(BUD,item)); }));
