@@ -305,6 +305,8 @@ tr:last-child td{border-bottom:0}
 .mine-total{font-family:"Poppins";font-size:26px;font-weight:700;color:var(--amber);direction:ltr;text-align:right;margin:6px 0 4px}
 .member .modal input,.member .modal select,.member .modal textarea{pointer-events:none;opacity:.85}
 .member .modal .dlv textarea{pointer-events:auto;opacity:1}
+.member .modal select[name=stage],.member .modal input[name=progress]{pointer-events:auto;opacity:1}
+.member .modal #saveBtn.edit-only{display:inline-flex!important}
 .dlv{margin:4px 0 16px;border:1px solid var(--accent-line);background:var(--accent-soft);border-radius:14px;padding:14px}
 .dlv-h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}.dlv-h b{font-size:14px}.dlv-h .en{color:var(--dim);font-size:11px}
 .dlv textarea{width:100%;min-height:70px;background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;outline:none;resize:vertical;margin-top:6px}
@@ -1257,7 +1259,10 @@ F.paid.addEventListener("input",()=>{const t=+F.total.value||0,pd=+F.paid.value|
 
 F.addEventListener("submit",async e=>{
   e.preventDefault();
-  if(ROLE==="member") return;
+  // team members: only stage + progress, through their own action
+  if(ROLE==="member"){ if(!editing) return closeModal(); const id=editing.id, st=F.stage.value, pg=+F.progress.value||0, now=Date.now(), same=st===editing.stage&&pg===(+editing.progress||0);
+    closeModal(); if(same) return;
+    quick("progress",{id,stage:st,progress:pg},()=>{ const it=items.find(x=>x.id===id); if(it){ it.stage=st; it.progress=pg; it.updatedAt=now; it.updatedBy=ME; } }); return; }
   addCustom();
   if(!picked.length){ toast("اختار الشغلانة الأول"); return; }
   const o={}; ["client","stage","due","pay","cur","data","details"].forEach(k=>o[k]=F.elements[k].value.trim());
