@@ -132,6 +132,11 @@ tr:last-child td{border-bottom:0}
 .data a:hover{text-decoration:underline}
 .copy{background:none;border:0;cursor:pointer;color:var(--dim);padding:2px;margin-inline-start:4px}
 .copy:hover{color:var(--mid)}
+.dlvc .dlv-cell{display:flex;align-items:center}
+.data .dlv-a{color:var(--green);font-weight:600;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--green) 13%,transparent);max-width:190px}
+.data a.dlv-a:hover{text-decoration:none;background:color-mix(in srgb,var(--green) 22%,transparent)}
+.data .dlv-a.new{box-shadow:0 0 0 2px var(--green);animation:dlvp 1.6s ease-in-out infinite}
+.dlv-by{font-size:11px;color:var(--dim);margin-top:4px;padding-inline-start:4px}
 
 /* Cards (mobile + board) */
 .cards{display:none;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
@@ -748,6 +753,7 @@ html[lang=en] .ac-v{text-align:left}
           <th class="money-only">الفلوس<span class="en">Payment</span></th>
           <th>التسليم<span class="en">Deadline</span></th>
           <th>الداتا فين<span class="en">Files</span></th>
+          <th>لينك التسليم<span class="en">Delivery</span></th>
         </tr></thead>
         <tbody id="tbody"></tbody>
       </table>
@@ -951,7 +957,17 @@ function payCell(p){
 }
 function dlvSeen(){try{return JSON.parse(localStorage.getItem("rm_dlv_seen")||"{}")}catch{return {}}}
 function dlvIsNew(p){return ROLE==="owner"&&p.delivery&&p.deliveredBy&&p.deliveredBy!==ME&&+p.deliveredAt>(+dlvSeen()[p.id]||0)}
-function stageChip(p){const s=stageOf(p.stage);const c=s.k==="done"?"c-done":s.k==="hold"?"c-hold":"c-stage";return `<span class="chip ${c}">${s.ar}</span>${p.delivery?`<span class="chip c-dlv${dlvIsNew(p)?" new":""}" title="${esc(L("فيه لينك تسليم","Delivery link ready"))}">📦 ${dlvIsNew(p)?L("تسليم جديد","New delivery"):L("تسليم","Delivery")}</span>`:""}`}
+function stageChip(p){const s=stageOf(p.stage);const c=s.k==="done"?"c-done":s.k==="hold"?"c-hold":"c-stage";return `<span class="chip ${c}">${s.ar}</span>`}
+// delivery link gets its own column (table) / line (cards)
+function dlvCell(p){
+  if(!p.delivery) return `<span style="color:var(--dim)">—</span>`;
+  const u=(String(p.delivery).match(/https?:\/\/\S+/)||[])[0], nw=dlvIsNew(p);
+  const when=p.deliveredAt?new Date(+p.deliveredAt).toLocaleDateString("en-GB",{day:"2-digit",month:"short"}):"";
+  const cp=`<button class="copy" data-copy="${esc(p.delivery)}" title="نسخ"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button>`;
+  const main=u?`<a class="dlv-a${nw?" new":""}" href="${esc(u)}" target="_blank" rel="noopener" data-dlvseen="${esc(p.id)}">📦 ${nw?L("تسليم جديد","New delivery"):L("افتح التسليم","Open delivery")}</a>`:`<span class="dlv-a${nw?" new":""}">📦 ${esc(String(p.delivery).slice(0,40))}</span>`;
+  return `<div class="dlv-cell">${main}${cp}</div><div class="dlv-by">${esc(p.deliveredBy||"")}${when?" · "+when:""}</div>`;
+}
+document.addEventListener("click",e=>{const a=e.target.closest("[data-dlvseen]"); if(!a||ROLE!=="owner") return; const p=items.find(x=>x.id===a.dataset.dlvseen); if(!p) return; const s=dlvSeen(); s[p.id]=+p.deliveredAt||Date.now(); try{localStorage.setItem("rm_dlv_seen",JSON.stringify(s))}catch{} setTimeout(render,0);},true);
 function progCell(p){const v=Math.max(0,Math.min(100,+p.progress||0));return `<div class="prog"><div class="bar"><i style="width:${v}%"></i></div><span>${v}%</span></div>`}
 function dueCell(p){
   if(!p.due) return `<span style="color:var(--dim)">—</span>`;
@@ -998,7 +1014,7 @@ function render(){
     <td>${tagsHTML(p.name)}</td>
     <td>${whoHTML(p.assignee)}</td>
     <td>${stageChip(p)}</td><td>${progCell(p)}</td><td class="money-only">${payCell(p)}</td><td>${dueCell(p)}</td>
-    <td class="data">${dataCell(p.data)}</td></tr>`).join("");
+    <td class="data">${dataCell(p.data)}</td><td class="data dlvc">${dlvCell(p)}</td></tr>`).join("");
   $("#emptyT").style.display=list.length?"none":"block";
   // cards
   $("#cards").innerHTML=list.length?list.map(cardHTML).join(""):`<div class="empty"><div class="big"></div>مفيش مشاريع هنا لسه.</div>`;
@@ -1035,6 +1051,7 @@ function cardHTML(p){
     ${progCell(p)}
     <div class="foot"><div class="money-only">${payCell(p)}</div><div>${dueCell(p)}</div></div>
     ${p.data?`<div class="data" style="margin-top:10px">${dataCell(p.data)}</div>`:""}
+    ${p.delivery?`<div class="data dlvc" style="margin-top:8px">${dlvCell(p)}</div>`:""}
   </div>`;
 }
 
