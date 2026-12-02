@@ -495,7 +495,13 @@ html[lang=en] .ac-v{text-align:left}
 .fin-t.ai .v{color:var(--purple)} .fin-t.tm .v{color:var(--mid)} .fin-t.net{border-color:var(--accent-line)} .fin-t.net .v{color:var(--strong)}
 .fin-t .v .neg{color:var(--red)}
 .st{font-size:11px;padding:2px 8px;border-radius:99px;white-space:nowrap}
-.st.paid{background:var(--cyan-soft);color:var(--cyan)} .st.due{background:var(--amber-soft);color:var(--amber)}
+.st.paid{background:var(--cyan-soft);color:var(--cyan)}
+.st.part{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green)}
+.pp-line{font-size:11.5px;color:var(--muted);margin-top:4px;white-space:nowrap}.pp-line b{font-family:Poppins;color:var(--green);font-weight:600}.pp-line b.r{color:var(--amber)}
+.pp-bar{height:4px;border-radius:99px;background:var(--line2);margin-top:4px;max-width:150px;overflow:hidden}.pp-bar i{display:block;height:100%;background:var(--green)}
+.pp-row td{background:var(--accent-soft)}
+.pp-form{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px}.pp-form input{background:var(--bg);border:1px solid var(--line2);border-radius:8px;padding:6px 10px;color:var(--text)}
+.pp-hint{color:var(--muted);font-size:11.5px} .st.due{background:var(--amber-soft);color:var(--amber)}
 .ai-amt{font-family:"Poppins";font-weight:700;color:var(--purple);direction:ltr;display:inline-block}
 .months{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin-top:14px}
 .mo{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 6px;text-align:center;cursor:pointer;transition:.12s}
@@ -1332,7 +1338,7 @@ F.addEventListener("submit",async e=>{
   const ops=[];
   if(ROLE==="owner"){ const ppl=splitN(rec.assignee).filter(n=>n!==OWNER_NAME);
     ppl.forEach(n=>{ const f=FEES[n]||{}, fid=feeId(id,n), old=PAYOUTS.find(x=>x.id===fid), amt=+f.amt||0;
-      if(amt>0){ const py={id:fid,person:n,amount:amt,cur:f.cur||rec.cur||"AED",note:`${rec.client} — ${rec.name}`,createdAt:old?old.createdAt:Date.now(),paidAt:old?old.paidAt||0:0};
+      if(amt>0){ const py={id:fid,person:n,amount:amt,cur:f.cur||rec.cur||"AED",note:`${rec.client} — ${rec.name}`,createdAt:old?old.createdAt:Date.now(),paidAt:old?old.paidAt||0:0,paidAmt:old?old.paidAmt||0:0};
         if(!old||old.amount!==py.amount||old.cur!==py.cur||old.note!==py.note) ops.push(["pay_save",{payout:py},()=>upsert(PAYOUTS,py)]); }
       else if(old&&!old.paidAt) ops.push(["pay_delete",{id:fid},()=>{PAYOUTS=PAYOUTS.filter(x=>x.id!==fid)}]); });
     PAYOUTS.filter(x=>String(x.id).startsWith("pj-"+id+"-")&&!x.paidAt&&!ppl.includes(x.person)).forEach(x=>ops.push(["pay_delete",{id:x.id},()=>{PAYOUTS=PAYOUTS.filter(y=>y.id!==x.id)}])); }
@@ -2075,6 +2081,22 @@ $("#plAddForm").addEventListener("submit",e=>{e.preventDefault(); const dv=$("#p
 // --- team & payouts (owner)
 function sumBy(list){const o={};list.forEach(x=>{o[x.cur]=(o[x.cur]||0)+(+x.amount||0)});return o}
 function moneyInline(o){const k=Object.keys(o).filter(c=>o[c]);return k.length?k.map(c=>`${fmt(o[c])} ${c}`).join(" · "):"—"}
+// --- part payments to the team: paidAmt = received so far, the rest is still owed
+let PPOPEN=null;
+const payRem=p=>p.paidAt?0:Math.max(0,(+p.amount||0)-(+p.paidAmt||0));
+function payPartHTML(p,who){ const pa=+p.paidAmt||0; if(p.paidAt||!pa) return "";
+  const pc=Math.min(100,Math.round(pa/(+p.amount||1)*100));
+  return `<div class="pp-line">${who==="me"?"وصلك":"وصل"} <b>${fmt(pa)}</b> · ${who==="me"?"باقيلك":"باقي"} <b class="r">${fmt(payRem(p))}</b></div><div class="pp-bar"><i style="width:${pc}%"></i></div>`; }
+function payProj(p){ const m=String(p.id).match(/^pj-(.+)-[^-]+$/); return m&&items.find(x=>String(p.id).startsWith("pj-"+x.id+"-")); }
+function payPartForm(p){ const pr=payProj(p), rem=payRem(p);
+  const sug=pr&&+pr.total?Math.max(0,Math.min(rem,Math.round((+pr.paid||0)/(+pr.total)*(+p.amount||0))-(+p.paidAmt||0))):0;
+  return `<tr class="pp-row"><td colspan="6"><div class="pp-form"><span>دفعة لـ <b>${esc(p.person)}</b> — الباقي <b>${fmt(rem)} ${esc(p.cur)}</b></span>
+    <input type="number" min="0" step="any" id="ppAmt" value="${sug||""}" placeholder="المبلغ" style="width:120px">
+    ${sug?`<button type="button" class="mini" data-ppsug="${sug}">نفس نسبة العميل (${fmt(sug)})</button>`:""}
+    <button type="button" class="mini" data-ppsug="${rem}">الباقي كله</button>
+    <button type="button" class="btn primary sm" data-ppsave="${esc(p.id)}">سجّل الدفعة</button>
+    <button type="button" class="mini" data-ppclose="1">إلغاء</button>
+    ${pr&&+pr.total?`<span class="pp-hint">العميل دفع ${fmt(+pr.paid||0)} من ${fmt(+pr.total)} ${esc(pr.cur||"")} (${Math.round((+pr.paid||0)/(+pr.total)*100)}%)</span>`:""}</div></td></tr>`; }
 function renderTeam(){
   if(ROLE!=="owner") return;
   const rows=[{pin:"",name:OWNER_NAME,role:"owner"},...TEAM];
@@ -2082,26 +2104,26 @@ function renderTeam(){
     <td>${t.role==="owner"?"Owner":t.role==="lead"?"Team Leader":"Team"}</td>
     <td>${t.role==="owner"?`<span style="color:var(--dim)">الكود بتاعك</span>`:`<span class="pin">${esc(t.pin)}</span> <button class="copy" data-copy="${esc(t.pin)}" title="نسخ">⧉</button>`}</td>
     <td dir="ltr" style="font-family:Poppins;font-size:12.5px;text-align:inherit">${t.role==="owner"?"—":t.phone?"+"+esc(t.phone):`<span style="color:var(--dim)">—</span>`}</td>
-    <td>${t.role==="owner"?"—":`<span class="owe-amt">${moneyInline(sumBy(PAYOUTS.filter(p=>p.person===t.name&&!p.paidAt)))}</span>`}</td>
+    <td>${t.role==="owner"?"—":`<span class="owe-amt">${moneyInline(sumBy(PAYOUTS.filter(p=>p.person===t.name&&!p.paidAt).map(p=>({amount:payRem(p),cur:p.cur}))))}</span>`}</td>
     <td>${t.role==="owner"?"":`<button class="mini" data-tedit="${esc(t.pin)}">تعديل</button> <button class="mini bad" data-tdel="${esc(t.pin)}">مسح</button>`}</td></tr>`).join("");
   $("#pyPerson").innerHTML=TEAM.map(t=>`<option>${esc(t.name)}</option>`).join("")||`<option value="">ضيف عضو الأول</option>`;
   const ps=[...PAYOUTS].sort((a,b)=>(!!a.paidAt-!!b.paidAt)||(b.createdAt-a.createdAt));
-  $("#payBody").innerHTML=ps.length?ps.map(p=>`<tr${p.paidAt?' style="opacity:.6"':''}><td><b>${esc(p.person)}</b></td><td><span class="owe-amt">${fmt(p.amount)} ${esc(p.cur)}</span></td><td>${esc(p.note)||"—"}${/^pj-/.test(p.id)&&!items.some(x=>String(p.id).startsWith("pj-"+x.id+"-"))?` <span class="orph">${L("المشروع اتمسح","Project deleted")}</span>`:""}</td>
+  $("#payBody").innerHTML=ps.length?ps.map(p=>`<tr${p.paidAt?' style="opacity:.6"':''}><td><b>${esc(p.person)}</b></td><td><span class="owe-amt">${fmt(p.amount)} ${esc(p.cur)}</span>${payPartHTML(p,"owner")}</td><td>${esc(p.note)||"—"}${/^pj-/.test(p.id)&&!items.some(x=>String(p.id).startsWith("pj-"+x.id+"-"))?` <span class="orph">${L("المشروع اتمسح","Project deleted")}</span>`:""}</td>
     <td style="font-family:Poppins;font-size:12px;color:var(--muted)">${dShort(p.createdAt)}</td>
-    <td>${p.paidAt?`<span class="st paid">اتدفع</span> <span style="font-family:Poppins;font-size:11px;color:var(--dim)">${dShort(p.paidAt)}</span>`:`<span class="st due">لسه</span>`}</td>
-    <td>${p.paidAt?`<button class="mini" data-punpaid="${esc(p.id)}">رجّعها لسه</button> <button class="mini bad" data-pdel="${esc(p.id)}">مسح</button>`:`<button class="mini" data-pedit="${esc(p.id)}">تعديل</button> <button class="mini ok" data-ppaid="${esc(p.id)}">اتدفع ✓</button> <button class="mini bad" data-pdel="${esc(p.id)}">مسح</button>`}</td></tr>`).join("")
+    <td>${p.paidAt?`<span class="st paid">اتدفع</span> <span style="font-family:Poppins;font-size:11px;color:var(--dim)">${dShort(p.paidAt)}</span>`:+p.paidAmt?`<span class="st part">جزء</span>`:`<span class="st due">لسه</span>`}</td>
+    <td>${p.paidAt?`<button class="mini" data-punpaid="${esc(p.id)}">رجّعها لسه</button> <button class="mini bad" data-pdel="${esc(p.id)}">مسح</button>`:`<button class="mini" data-pedit="${esc(p.id)}">تعديل</button> <button class="mini" data-ppart="${esc(p.id)}">💸 دفعة</button> <button class="mini ok" data-ppaid="${esc(p.id)}">اتدفع كله ✓</button> <button class="mini bad" data-pdel="${esc(p.id)}">مسح</button>`}</td></tr>${PPOPEN===p.id&&!p.paidAt?payPartForm(p):""}`).join("")
     :`<tr><td colspan="6" style="color:var(--dim)">مفيش مستحقات مسجلة.</td></tr>`;
 }
 const dShort = ms => ms?new Date(+ms).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}):"—";
 function renderMine(){
   if(ROLE==="owner"||!ROLE) return;
   $("#mineName").textContent=ME;
-  const o=sumBy(PAYOUTS.filter(p=>!p.paidAt)); const k=Object.keys(o).filter(c=>o[c]);
+  const o=sumBy(PAYOUTS.filter(p=>!p.paidAt).map(p=>({amount:payRem(p),cur:p.cur}))); const k=Object.keys(o).filter(c=>o[c]);
   $("#mineTotal").innerHTML=k.length?k.map(c=>`${fmt(o[c])}<small style="font-size:13px;color:var(--muted);margin-inline-start:4px">${c}</small>`).join("<br>"):"0";
   const ps=[...PAYOUTS].sort((a,b)=>(!!a.paidAt-!!b.paidAt)||(b.createdAt-a.createdAt));
-  $("#mineBody").innerHTML=ps.length?ps.map(p=>`<tr${p.paidAt?' style="opacity:.6"':''}><td>${esc(p.note)||"—"}</td><td><span class="owe-amt">${fmt(p.amount)} ${esc(p.cur)}</span></td>
+  $("#mineBody").innerHTML=ps.length?ps.map(p=>`<tr${p.paidAt?' style="opacity:.6"':''}><td>${esc(p.note)||"—"}</td><td><span class="owe-amt">${fmt(p.amount)} ${esc(p.cur)}</span>${payPartHTML(p,"me")}</td>
     <td style="font-family:Poppins;font-size:12px;color:var(--muted)">${dShort(p.createdAt)}</td>
-    <td>${p.paidAt?`<span class="st paid">اتدفع</span>`:`<span class="st due">لسه</span>`}</td></tr>`).join("")
+    <td>${p.paidAt?`<span class="st paid">اتدفع</span>`:+p.paidAmt?`<span class="st part">جزء</span>`:`<span class="st due">لسه</span>`}</td></tr>`).join("")
     :`<tr><td colspan="4" style="color:var(--dim)">مفيش مستحقات ليك دلوقتي.</td></tr>`;
 }
 function resetTeamForm(){$("#tmName").value="";$("#tmPhone").value="";$("#tmPin").value="";$("#tmRole").value="member";$("#tmSave").textContent="إضافة";$("#tmCancel").style.display="none"}
@@ -2111,7 +2133,7 @@ $("#teamForm").addEventListener("submit",async e=>{e.preventDefault();
 $("#tmCancel").onclick=resetTeamForm;
 $("#payForm").addEventListener("submit",async e=>{e.preventDefault(); if(!$("#pyPerson").value){toast("ضيف عضو الأول");return}
   const old=PAYOUTS.find(p=>p.id===$("#pyId").value);
-  const payout={id:$("#pyId").value||uid("x"),person:$("#pyPerson").value,amount:+$("#pyAmount").value,cur:$("#pyCur").value,note:$("#pyNote").value.trim(),createdAt:old?old.createdAt:Date.now(),paidAt:old?old.paidAt:0};
+  const payout={id:$("#pyId").value||uid("x"),person:$("#pyPerson").value,amount:+$("#pyAmount").value,cur:$("#pyCur").value,note:$("#pyNote").value.trim(),createdAt:old?old.createdAt:Date.now(),paidAt:old?old.paidAt:0,paidAmt:old?old.paidAmt||0:0};
   quick("pay_save",{payout},()=>{upsert(PAYOUTS,payout)}); resetPayForm();});
 $("#pyCancel").onclick=resetPayForm;
 $("#teamPanel").addEventListener("click",async e=>{
@@ -2122,7 +2144,13 @@ $("#teamPanel").addEventListener("click",async e=>{
   if(b.dataset.pedit){const p=PAYOUTS.find(x=>x.id===b.dataset.pedit);$("#pyPerson").value=p.person;$("#pyAmount").value=p.amount;$("#pyCur").value=p.cur;$("#pyNote").value=p.note;$("#pyId").value=p.id;$("#pySave").textContent="حفظ التعديل";$("#pyCancel").style.display="";$("#pyAmount").focus()}
   if(b.dataset.ppaid){ if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="أكيد اتدفع؟";setTimeout(()=>{b.dataset.sure="";b.textContent="اتدفع ✓"},3000);return}
     const id=b.dataset.ppaid; quick("pay_mark",{id,paid:true},()=>{const p=PAYOUTS.find(x=>x.id===id);if(p)p.paidAt=Date.now()},"اتسجل إنه اتدفع ✓"); }
-  if(b.dataset.punpaid){ const id=b.dataset.punpaid; quick("pay_mark",{id,paid:false},()=>{const p=PAYOUTS.find(x=>x.id===id);if(p)p.paidAt=0}); }
+  if(b.dataset.punpaid){ const id=b.dataset.punpaid; quick("pay_mark",{id,paid:false},()=>{const p=PAYOUTS.find(x=>x.id===id);if(p){p.paidAt=0;p.paidAmt=0}}); }
+  if(b.dataset.ppart){ PPOPEN=PPOPEN===b.dataset.ppart?null:b.dataset.ppart; renderTeam(); const i=$("#ppAmt"); if(i) i.focus(); }
+  if(b.dataset.ppclose){ PPOPEN=null; renderTeam(); }
+  if(b.dataset.ppsug){ $("#ppAmt").value=b.dataset.ppsug; }
+  if(b.dataset.ppsave){ const id=b.dataset.ppsave, p=PAYOUTS.find(x=>x.id===id), add=+$("#ppAmt").value||0; if(!p||add<=0){ toast("اكتب المبلغ"); return; }
+    const pa=Math.min(+p.amount||0,(+p.paidAmt||0)+add), full=pa>=(+p.amount||0); PPOPEN=null;
+    quick("pay_part",{id,add},()=>{ p.paidAmt=pa; p.paidAt=full?Date.now():0; }, full?`اتدفع كله ✓`:`اتسجلت دفعة ${fmt(add)} — باقي ${fmt((+p.amount||0)-pa)}`); }
   if(b.dataset.pdel){ if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="متأكد؟";setTimeout(()=>{b.dataset.sure="";b.textContent="مسح"},3000);return}
     const id=b.dataset.pdel; quick("pay_delete",{id},()=>{PAYOUTS=PAYOUTS.filter(x=>x.id!==id)},"اتمسح"); }
 });
