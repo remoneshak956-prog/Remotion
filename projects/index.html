@@ -202,7 +202,9 @@ html.portal #portal{display:block}
 .rp-t td:nth-child(2){min-width:150px}.rp-t{font-size:12px}.rp-t td,.rp-t th{padding-inline:8px}.rp-t tfoot td{white-space:nowrap}
 .rp-t .pt{font-weight:600;color:#0B1220}.rp-t .ps{font-size:11px;color:#6B7A90;margin-top:2px}
 .rp-st{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 9px;border-radius:99px;background:#EEF3FA;color:#46556B;white-space:nowrap}
-.rp-st.ok{background:#E3F8EF;color:#0C8A56}
+.rp-st.ok{background:#E3F8EF;color:#0C8A56}.rp-st.pt{background:#E6F4FF;color:#0E6FBF}.rp-st.due{background:#FFF1DC;color:#A45F00}
+.rp-mode{display:inline-flex;border:1px solid var(--line2);border-radius:99px;padding:3px;gap:2px}.rp-mode button{border:0;background:transparent;color:var(--muted);padding:6px 14px;border-radius:99px;cursor:pointer;font:inherit;font-size:12.5px}.rp-mode button.on{background:var(--grad);color:#fff}
+#reportPage:not(.tm) .rp-tm,#reportPage.tm .rp-c{display:none!important}
 .rp-t .amt{text-align:left}.rp-t .bal{font-weight:700}.rp-t .bal.z{color:#0C8A56;font-weight:600}.rp-t .team{color:#9A6400}
 .rp-sum{display:flex;flex-direction:column;gap:10px;margin-top:22px;align-items:flex-start}
 .rp-cur{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(120px,auto);gap:8px}
@@ -794,14 +796,17 @@ html[lang=en] .ac-v{text-align:left}
 
   <section class="money-only page" id="reportPage">
   <section class="panel">
-    <div class="fin-h"><div><b>كشف حساب عميل</b> <span class="en">Client statement · PDF</span></div></div>
+    <div class="fin-h"><div><b>كشف حساب</b> <span class="en">Statement · PDF</span></div>
+      <div class="rp-mode" id="rpMode"><button type="button" class="on" data-m="client">👤 عميل</button><button type="button" data-m="team">🧑‍💻 حد من التيم</button></div></div>
     <div class="row-form rp-ctl">
-      <input id="rpClient" list="rpClients" placeholder="اسم العميل… مثلاً: Podcast Manteq" autocomplete="off" style="width:260px">
+      <input id="rpClient" class="rp-c" list="rpClients" placeholder="اسم العميل… مثلاً: Podcast Manteq" autocomplete="off" style="width:260px">
+      <select id="rpPerson" class="rp-tm" style="width:200px"><option value="">اختار الشخص…</option></select>
       <datalist id="rpClients"></datalist>
       <label class="rp-l">من <input type="month" id="rpFrom"></label>
       <label class="rp-l">لحد <input type="month" id="rpTo"></label>
-      <select id="rpStatus"><option value="all">كل المشاريع</option><option value="done">اللي اتسلّم بس</option><option value="open">اللي لسه شغال</option></select>
-      <label class="rp-chk"><input type="checkbox" id="rpTeam"> تكلفة التيم والربح <span class="en">(داخلي)</span></label>
+      <select id="rpStatus" class="rp-c"><option value="all">كل المشاريع</option><option value="done">اللي اتسلّم بس</option><option value="open">اللي لسه شغال</option></select>
+      <select id="rpPStatus" class="rp-tm"><option value="all">كل المستحقات</option><option value="due">اللي لسه ليه فلوس</option><option value="paid">اللي اتدفع كله</option></select>
+      <label class="rp-chk rp-c"><input type="checkbox" id="rpTeam"> تكلفة التيم والربح <span class="en">(داخلي)</span></label>
       <button class="btn primary sm" type="button" id="rpPdf">⬇️ نزّل PDF</button>
     </div>
     <div class="row-form rp-cfg">
@@ -1487,11 +1492,69 @@ function rcfg(){ let o={}; const r=BUD.find(x=>x.id==="rcfg"); try{o=JSON.parse(
 ["#rcAr","#rcEn","#rcLic"].forEach(s=>$(s).addEventListener("change",()=>{ const o={ar:$("#rcAr").value.trim(),en:$("#rcEn").value.trim(),lic:$("#rcLic").value.trim()};
   const item={id:"rcfg",kind:"pcfg",name:"report settings",cat:"cfg",amount:0,cur:"AED",day:1,until:"",note:JSON.stringify(o),card:"",createdAt:Date.now()};
   quick("bud_save",{item},()=>upsert(BUD,item)); }));
+// --- team statement: everything one team member earned, got paid, and is still owed
+let RPM="client";
+$("#rpMode").addEventListener("click",e=>{ const b=e.target.closest("[data-m]"); if(!b) return; RPM=b.dataset.m;
+  document.querySelectorAll("#rpMode button").forEach(x=>x.classList.toggle("on",x===b)); $("#reportPage").classList.toggle("tm",RPM==="team"); renderReport(); });
+const tmPaid=x=>x.paidAt?(+x.amount||0):Math.min(+x.amount||0,+x.paidAmt||0);
+function tmPeople(){ return [...new Set([...allPeople(),...PAYOUTS.map(x=>x.person)].filter(n=>n&&n!==OWNER_NAME))].sort((a,b)=>a.localeCompare(b)); }
+function tmRows(){ const who=$("#rpPerson").value; if(!who) return null;
+  const f=$("#rpFrom").value, t=$("#rpTo").value, st=$("#rpPStatus").value, rows=[], seen=new Set();
+  PAYOUTS.filter(x=>x.person===who).forEach(x=>{ const pr=payProj(x); if(pr) seen.add(pr.id); rows.push({pay:x,proj:pr||null}); });
+  items.filter(p=>!seen.has(p.id)&&splitNames(p.assignee).includes(who)).forEach(p=>rows.push({pay:null,proj:p}));
+  return rows.map(r=>({...r,d:(r.proj&&pdate(r.proj))||(r.pay&&+r.pay.createdAt?new Date(+r.pay.createdAt).toISOString().slice(0,10):"")})).filter(r=>{
+    const m=r.d.slice(0,7); if(f&&(!m||m<f)) return false; if(t&&(!m||m>t)) return false;
+    if(st==="due"&&!(r.pay&&payRem(r.pay)>0)) return false; if(st==="paid"&&!(r.pay&&payRem(r.pay)===0)) return false; return true;
+  }).sort((a,b)=>a.d.localeCompare(b.d)); }
+function renderTeamReport(rc){
+  const who=$("#rpPerson").value, rows=tmRows();
+  if(!rows){ $("#rpDoc").innerHTML=`<div class="rp-empty">اختار الشخص فوق — هيطلعلك كشف بكل المشاريع اللي اشتغلها، المستحق، اللي اتدفعله، والباقيله، وتقدر تنزّله PDF.</div>`; return; }
+  if(!rows.length){ $("#rpDoc").innerHTML=`<div class="rp-empty">مفيش حاجة لـ ${esc(who)} في الفترة دي.</div>`; return; }
+  const today=new Date(), tot={}; let tq=0, np=0, nd=0;
+  const body=rows.map((r,i)=>{ const x=r.pay, p=r.proj, c=x?(x.cur||"AED"):"";
+    if(x){ const o=(tot[c]=tot[c]||{amt:0,paid:0}); o.amt+=+x.amount||0; o.paid+=tmPaid(x); }
+    const qn=p?qtyOf(p):0; tq+=qn; if(p){ np++; if(isDone(p)) nd++; }
+    const title=p?(p.title||p.client):(x.note||"—"), sub=p?[p.title?p.client:"",String(p.name||"").split(/\s*[+,]\s*/).filter(Boolean).join(" · ")].filter(Boolean).join(" — "):"";
+    const st=p?(isDone(p)?`<span class="rp-st ok">✓ اتسلّم</span>`:`<span class="rp-st">${esc(stageOf(p.stage).ar)}</span>`):"—";
+    const ps=!x?`<span class="rp-st">من غير مبلغ</span>`:x.paidAt?`<span class="rp-st ok">✓ اتدفع</span>`:+x.paidAmt?`<span class="rp-st pt">جزء</span>`:`<span class="rp-st due">لسه</span>`;
+    const rem=x?payRem(x):0;
+    return `<tr><td class="idx">${String(i+1).padStart(2,"0")}</td>
+      <td><div class="pt">${esc(title)}</div>${sub?`<div class="ps">${esc(sub)}</div>`:""}</td>
+      <td class="qty">${qn?`<b class="num">${qn}</b> <span>فيديو</span>`:"—"}</td><td>${st}</td>
+      <td class="num" style="color:#46556B">${rpD(r.d)}</td>
+      <td class="amt">${x?rpMoney(+x.amount||0,c):"—"}</td><td class="amt">${x?rpMoney(tmPaid(x),c):"—"}</td>
+      <td class="amt bal${x&&!rem?" z":""}">${x?(rem?rpMoney(rem,c):"✓"):"—"}</td><td>${ps}</td></tr>`; }).join("");
+  const cs=Object.keys(tot), f=$("#rpFrom").value, t=$("#rpTo").value, ds=rows.map(r=>r.d).filter(Boolean);
+  const period=(f||t)?`${f?rpM(f):"…"} → ${t?rpM(t):"…"}`:(ds.length?`${rpD(ds[0])} → ${rpD(ds[ds.length-1])}`:"—");
+  const foot=cs.length===1?(()=>{ const c=cs[0], o=tot[c]; return `<tfoot><tr><td></td><td>الإجمالي · Total</td><td class="qty">${tq?`<b class="num">${tq}</b> <span>فيديو</span>`:"—"}</td><td></td><td></td><td class="amt">${rpMoney(o.amt,c)}</td><td class="amt">${rpMoney(o.paid,c)}</td><td class="amt">${rpMoney(Math.max(o.amt-o.paid,0),c)}</td><td></td></tr></tfoot>`; })():"";
+  const sums=cs.map(c=>{ const o=tot[c]; return `<div class="rp-cur"><div class="rp-box"><span>إجمالي المستحق · Total earned</span><b>${fmt(o.amt)}<small>${c}</small></b></div>
+      <div class="rp-box"><span>اتدفعله · Paid</span><b>${fmt(o.paid)}<small>${c}</small></b></div>
+      <div class="rp-box due"><span>الباقيله · Balance due</span><b>${fmt(Math.max(o.amt-o.paid,0))}<small>${c}</small></b></div></div>`; }).join("");
+  const no="TM-"+today.toISOString().slice(0,10).replace(/-/g,"")+"-"+String(rows.length).padStart(2,"0");
+  $("#rpDoc").innerHTML=`<div class="rp-paper">
+    <div class="rp-top">
+      <div><span class="wm">Remoti<svg class="o" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wmgR" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1FE6EA"/><stop offset=".55" stop-color="#0E94EA"/><stop offset="1" stop-color="#055EF6"/></linearGradient></defs><circle cx="50" cy="50" r="40.3" fill="none" stroke="url(#wmgR)" stroke-width="19.4"/></svg>n</span>
+        <div class="rp-tag">AI Films · Motion · VFX</div></div>
+      <div class="rp-meta"><div class="rp-h1">كشف مستحقات</div><div class="rp-h1en">TEAM PAYOUT STATEMENT</div>
+        <div>No. ${no}</div><div>Date: ${rpD(today.getTime())}</div></div>
+    </div>
+    <div class="rp-bar"></div>
+    <div class="rp-info"><div><span>الاسم · Team member</span><b>${esc(who)}</b></div><div><span>الفترة · Period</span><b class="num" style="font-size:13px">${period}</b></div><div><span>المشاريع · الفيديوهات</span><b>${np} <small style="font-size:11px;color:#6B7A90;font-weight:500">مشروع (اتسلّم ${nd})</small>${tq?` · ${tq} <small style="font-size:11px;color:#6B7A90;font-weight:500">فيديو</small>`:""}</b></div></div>
+    <table class="rp-t"><thead><tr><th>#</th><th>المشروع<small>Project</small></th><th>الكمية<small>Qty</small></th><th>الحالة<small>Status</small></th><th>التاريخ<small>Date</small></th><th>المستحق<small>Fee</small></th><th>اتدفع<small>Paid</small></th><th>الباقي<small>Balance</small></th><th>الدفع<small>Payment</small></th></tr></thead><tbody>${body}</tbody>${foot}</table>
+    <div class="rp-sum">${sums||`<div class="rp-empty" style="padding:14px">مفيش مبالغ متسجلة للمشاريع دي.</div>`}</div>
+    <div class="rp-foot"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="rcg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1FE6EA"/><stop offset=".55" stop-color="#0E94EA"/><stop offset="1" stop-color="#055EF6"/></linearGradient></defs></svg>
+      <div class="rp-co"><div class="rp-co-ar">${esc(rc.ar)}</div><div class="rp-co-en">${esc(rc.en)}</div>${rc.lic?`<div class="rp-lic">رخصة رقم · License No. <span class="num">${esc(rc.lic)}</span> · Dubai, UAE</div>`:""}</div>
+      <div class="rp-links"><span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="url(#rcg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>myremotion.com</span><span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="url(#rcg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="#0E94EA" stroke="none"/></svg>@remotion2025</span><span><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="url(#rcg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>remotioncreative@gmail.com</span></div>
+    </div>
+  </div>`;
+}
 function renderReport(){
   if(ROLE!=="owner"||!$("#rpDoc")) return;
   { const rc=rcfg(); [["#rcAr","ar"],["#rcEn","en"],["#rcLic","lic"]].forEach(([s,k])=>{ if(document.activeElement!==$(s)) $(s).value=rc[k]; }); }
   const names=[...new Set(items.map(p=>rpBase(p.client)).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
   $("#rpClients").innerHTML=names.map(n=>`<option value="${esc(n)}">`).join("");
+  { const sel=$("#rpPerson"), v=sel.value; sel.innerHTML=`<option value="">اختار الشخص…</option>`+tmPeople().map(n=>`<option${n===v?" selected":""}>${esc(n)}</option>`).join(""); }
+  if(RPM==="team") return renderTeamReport(rcfg());
   const rows=rpRows();
   if(!rows){ $("#rpDoc").innerHTML=`<div class="rp-empty">اكتب اسم العميل فوق — هيطلعلك كشف بكل المشاريع والمبالغ، وتقدر تنزّله PDF.<br><span class="en">Type a client name to build the statement</span></div>`; return; }
   if(!rows.length){ $("#rpDoc").innerHTML=`<div class="rp-empty">مفيش مشاريع للعميل ده في الفترة دي.</div>`; return; }
@@ -1537,11 +1600,11 @@ function renderReport(){
     </div>
   </div>`;
 }
-["#rpClient","#rpFrom","#rpTo","#rpStatus","#rpTeam"].forEach(s=>$(s).addEventListener("input",renderReport));
-$("#rpPdf").onclick=()=>{ const rows=rpRows(); if(!rows||!rows.length){ toast("اختار عميل الأول"); return; }
+["#rpClient","#rpFrom","#rpTo","#rpStatus","#rpTeam","#rpPerson","#rpPStatus"].forEach(s=>$(s).addEventListener("input",renderReport));
+$("#rpPdf").onclick=()=>{ if(!$("#rpDoc .rp-paper")){ toast(RPM==="team"?"اختار الشخص الأول":"اختار عميل الأول"); return; } const tm=RPM==="team", rows=tm?null:rpRows();
   let pr=$("#printRoot"); if(!pr){ pr=document.createElement("div"); pr.id="printRoot"; document.body.appendChild(pr); }
   pr.innerHTML=$("#rpDoc").innerHTML.replace(/wmgR/g,"wmgP").replace(/rcg/g,"rcgP"); const t0=document.title;
-  document.title=`Statement - ${rpName(rows)} - ${new Date().toISOString().slice(0,10)}`;
+  document.title=`${tm?"Team statement":"Statement"} - ${tm?$("#rpPerson").value:rpName(rows)} - ${new Date().toISOString().slice(0,10)}`;
   const fin=()=>{ document.title=t0; pr.innerHTML=""; window.removeEventListener("afterprint",fin); }; window.addEventListener("afterprint",fin);
   setTimeout(()=>window.print(),80); };
 // --- client portal (owner side): one private link per client
