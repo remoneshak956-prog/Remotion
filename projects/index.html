@@ -279,6 +279,7 @@ html.portal #portal{display:block}
 .fld input,.fld select,.fld textarea{background:var(--bg);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;outline:none;width:100%}
 .fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--accent)}
 .fld textarea{min-height:110px;resize:vertical}
+#feeBox[hidden]{display:none!important}
 .fee-row{display:flex;align-items:center;gap:8px;margin-top:6px}.fee-row b{min-width:110px;font-size:13.5px}
 .fee-row input{width:140px!important}.fee-row select{width:90px!important}.fee-row small{color:var(--green);font-size:12px}
 .bf-tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
@@ -1272,7 +1273,7 @@ let FEES={};
 const feeId=(pid,n)=>"pj-"+pid+"-"+String(n).trim().replace(/\s+/g,"_");
 function feesOf(p){const o={}; if(!p) return o; PAYOUTS.filter(x=>String(x.id).startsWith("pj-"+p.id+"-")).forEach(x=>o[x.person]={amt:x.amount,cur:x.cur,paid:!!x.paidAt}); return o;}
 function renderFees(){ const box=$("#feeBox"); if(!box) return; const ppl=whoPicked.filter(n=>n!==OWNER_NAME);
-  box.hidden=ROLE!=="owner"||!ppl.length; if(box.hidden) return; const dc=F.elements.cur.value||"AED";
+  box.hidden=ROLE!=="owner"||!ppl.length; if(box.hidden){ $("#feeRows").innerHTML=""; return; } const dc=F.elements.cur.value||"AED";
   $("#feeRows").innerHTML=ppl.map(n=>{const f=FEES[n]||{}; const c=f.cur||dc;
     return `<div class="fee-row"><b>${esc(n)}</b><input type="number" min="0" step="any" autocomplete="off" data-fee="${esc(n)}" value="${f.amt??""}" placeholder="${L("هياخد كام؟","Fee?")}"><select data-feecur="${esc(n)}">${["AED","EGP","SAR","USD"].map(x=>`<option${x===c?" selected":""}>${x}</option>`).join("")}</select>${f.paid?`<small>✓ ${L("اتدفعله","paid")}</small>`:""}</div>`}).join(""); }
 $("#feeRows")&&$("#feeRows").addEventListener("input",e=>{const t=e.target; if(t.dataset.fee!==undefined){const n=t.dataset.fee;FEES[n]={...(FEES[n]||{}),amt:t.value};} if(t.dataset.feecur!==undefined){const n=t.dataset.feecur;FEES[n]={...(FEES[n]||{}),cur:t.value};}});
