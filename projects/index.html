@@ -1277,7 +1277,9 @@ function renderFees(){ const box=$("#feeBox"); if(!box) return; const ppl=whoPic
     return `<div class="fee-row"><b>${esc(n)}</b><input type="number" min="0" step="any" autocomplete="off" data-fee="${esc(n)}" value="${f.amt??""}" placeholder="${L("هياخد كام؟","Fee?")}"><select data-feecur="${esc(n)}">${["AED","EGP","SAR","USD"].map(x=>`<option${x===c?" selected":""}>${x}</option>`).join("")}</select>${f.paid?`<small>✓ ${L("اتدفعله","paid")}</small>`:""}</div>`}).join(""); }
 $("#feeRows")&&$("#feeRows").addEventListener("input",e=>{const t=e.target; if(t.dataset.fee!==undefined){const n=t.dataset.fee;FEES[n]={...(FEES[n]||{}),amt:t.value};} if(t.dataset.feecur!==undefined){const n=t.dataset.feecur;FEES[n]={...(FEES[n]||{}),cur:t.value};}});
 function addWho(){const i=$("#whoAdd");const v=i?i.value.trim().replace(/\s*\+\s*/g," "):"";if(v&&!whoPicked.includes(v))whoPicked.push(v);return v}
-$("#whoPicker").addEventListener("click",e=>{const b=e.target.closest(".pick");if(!b)return;const x=b.dataset.w;whoPicked=whoPicked.includes(x)?whoPicked.filter(y=>y!==x):[...whoPicked,x];renderWho()});
+$("#whoPicker").addEventListener("click",e=>{const b=e.target.closest(".pick");if(!b)return;const x=b.dataset.w;
+  if(whoPicked.includes(x)){ whoPicked=whoPicked.filter(y=>y!==x); if(FEES[x]&&!FEES[x].paid) delete FEES[x]; } else whoPicked=[...whoPicked,x];
+  renderWho()});
 $("#whoPicker").addEventListener("keydown",e=>{if(e.target.id==="whoAdd"&&e.key==="Enter"){e.preventDefault();if(addWho()){renderWho();$("#whoAdd").focus()}}});
 
 // --- modal
