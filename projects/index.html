@@ -478,6 +478,10 @@ html[dir=rtl] .cb-t{direction:rtl}
 .q-form{display:flex;flex-direction:column;gap:10px}
 .q-row{display:flex;gap:8px;flex-wrap:wrap}.q-row label,.q-notes{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted);flex:1;min-width:90px}.q-row label.w2{min-width:160px}
 .q-form .q-notes{flex:none}
+.q-fx{align-items:flex-end}.q-fx #qRateBox{flex:2;min-width:250px}.q-chks{gap:16px;margin-top:-4px}.q-row label[hidden]{display:none!important}.q-fxr{display:flex;gap:6px;align-items:center}.q-fxr span{white-space:nowrap;font-size:12px;color:var(--text)}.q-fxr input{width:96px!important}
+.q-row label.q-chk{flex-direction:row;align-items:center;gap:6px;flex:none;min-width:0;font-size:12px;color:var(--text)}.q-form .q-chk input{width:auto}
+.q-fxh{font-size:11px;color:var(--dim);margin-top:-4px}.q-fxh.warn{color:#E0A13A}
+.qd-tot .usd{background:#F6F9FD}.qd-tot .usd b{font-size:12.5px;color:#46556B}
 .q-form input,.q-form select,.q-form textarea{background:var(--bg);border:1px solid var(--line2);border-radius:9px;padding:8px 10px;color:var(--text);font:inherit;font-size:13px;width:100%}
 .q-items{display:flex;flex-direction:column;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px}
 .q-ih,.q-it{display:grid;grid-template-columns:minmax(150px,1fr) 52px 78px 64px 28px;gap:6px;align-items:center}.q-ih{font-size:11px;color:var(--dim)}
@@ -1871,13 +1875,27 @@ document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("#p
 let QUOTES=[], QED=null, QVIEW="quote";
 const QF=n=>Number(n||0).toLocaleString("en-US",{minimumFractionDigits:0,maximumFractionDigits:2});
 function qNext(){ const y=new Date().getFullYear(); let mx=5; QUOTES.forEach(q=>{ const m=String(q.no||"").match(/RMQ-(\d{4})-(\d+)/); if(m&&+m[1]===y) mx=Math.max(mx,+m[2]); }); return `RMQ-${y}-${String(mx+1).padStart(3,"0")}`; }
-function qBlank(){ return {id:"q"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),no:qNext(),client:"",clientPhone:"",clientAddr:"",title:"",lang:"both",cur:"AED",
+const QCURS=["AED","USD","SAR","KWD","OMR","QAR","BHD","EGP","EUR","GBP"];
+const FX_FB={AED:1,USD:0.2723,SAR:1.0211,KWD:0.0837,OMR:0.1047,QAR:0.9912,BHD:0.1026,EGP:13.6,EUR:0.26,GBP:0.215};
+let FX=(()=>{ try{ return JSON.parse(localStorage.getItem("rm_fx")||"null"); }catch{ return null; } })(), FXQP=null;
+function fxLoad(force){ if(!force&&FX&&FX.live&&Date.now()-FX.t<6*36e5) return Promise.resolve(FX); if(FXQP) return FXQP;
+  FXQP=fetch("https://open.er-api.com/v6/latest/AED").then(r=>r.json()).then(j=>{ if(j&&j.result==="success"&&j.rates){ FX={t:Date.now(),upd:(+j.time_last_update_unix||0)*1000,rates:j.rates,live:1}; try{ localStorage.setItem("rm_fx",JSON.stringify(FX)); }catch{} } return FX; })
+    .catch(()=>FX).finally(()=>{ FXQP=null; }); return FXQP; }
+function fxRate(from,to){ if(from===to) return 1; const R=(FX&&FX.rates)||FX_FB, a=+R[from]||FX_FB[from], b=+R[to]||FX_FB[to]; return a&&b?+(b/a).toPrecision(6):1; }
+function qBase(q){ return q.base||q.cur||"AED"; }
+function qConv(q,x){ x=+x||0; if(qBase(q)===q.cur) return x; const v=x*(+q.rate||fxRate(qBase(q),q.cur)); return q.round===false?Math.round(v*100)/100:(Math.abs(v)>=20?Math.round(v):Math.round(v*10)/10); }
+function qBaseTot(q){ const sub=(q.items||[]).reduce((s,i)=>s+(+i.qty||0)*(+i.price||0),0); return sub-Math.min(+q.disc||0,sub); }
+function qUsd(q){ if(!q.usd||q.cur==="USD") return null; return Math.round(qBaseTot(q)*(+q.usdRate||fxRate(qBase(q),"USD"))); }
+function qFxHint(q){ const b=qBase(q); if(b===q.cur&&!q.usd) return "";
+  const when=FX&&FX.live?L(`سعر مباشر — آخر تحديث ${qDate(FX.upd||FX.t,1)}`,`Live rate — updated ${qDate(FX.upd||FX.t)}`):L("سعر تقريبي (تعذّر جلب السعر المباشر — اضغط 🔄)","Approximate rate (couldn't fetch the live rate — press 🔄)");
+  return `<div class="q-fxh${FX&&FX.live?"":" warn"}">${b!==q.cur?`1 ${b} = ${+(+q.rate||0).toPrecision(5)} ${q.cur} · `:""}${q.usd&&q.cur!=="USD"?`1 ${b} = ${+(+q.usdRate||fxRate(b,"USD")).toPrecision(5)} USD · `:""}${when}</div>`; }
+function qBlank(){ return {id:"q"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),no:qNext(),client:"",clientPhone:"",clientAddr:"",title:"",lang:"both",cur:"AED",base:"AED",rate:1,usdRate:fxRate("AED","USD"),usd:false,round:true,
   items:[{d:"",qty:1,price:0}],disc:0,validDays:14,dep:50,sbDays:1,vidDays:2,rev:2,notes:"",status:"draft",createdAt:Date.now()}; }
-function qTot(q){ const sub=(q.items||[]).reduce((s,i)=>s+(+i.qty||0)*(+i.price||0),0), disc=Math.min(+q.disc||0,sub); return {sub,disc,total:sub-disc,dep:(sub-disc)*(+q.dep||0)/100}; }
+function qTot(q){ const sub=(q.items||[]).reduce((s,i)=>s+(+i.qty||0)*qConv(q,i.price),0), disc=Math.min(qConv(q,q.disc),sub); return {sub,disc,total:sub-disc,dep:(sub-disc)*(+q.dep||0)/100}; }
 const QST={draft:["مسودة","Draft"],sent:["مُرسَل","Sent"],ok:["مقبول","Accepted"],no:["مرفوض","Declined"]};
 function qDate(t,ar){ return new Date(+t||Date.now()).toLocaleDateString(ar?"ar-EG-u-nu-latn":"en-GB",{day:"2-digit",month:ar?"long":"short",year:"numeric"}); }
 
-function renderQuotes(){ const box=$("#qBox"); if(!box||ROLE!=="owner") return;
+function renderQuotes(){ const box=$("#qBox"); if(!box||ROLE!=="owner") return; if(!(FX&&FX.live&&Date.now()-FX.t<6*36e5)) fxLoad();
   const rows=[...QUOTES].sort((a,b)=>(+b.createdAt||0)-(+a.createdAt||0)).map(q=>{ const t=qTot(q), st=QST[q.status]||QST.draft;
     return `<tr><td class="num"><b>${esc(q.no)}</b></td><td><b>${esc(q.client||"—")}</b>${q.title?`<div class="t-sub">${esc(q.title)}</div>`:""}</td><td class="num">${QF(t.total)} <small>${esc(q.cur)}</small></td>
       <td><span class="q-st ${esc(q.status||"draft")}">${L(st[0],st[1])}</span></td><td class="num">${qDate(q.createdAt)}</td>
@@ -1898,16 +1916,21 @@ function renderQEditor(){ const ed=$("#qEd"); if(!ed||!QED) return; const q=QED;
       <div class="q-row"><label>${L("رقم العرض","Quote no.")}<input id="qNo" value="${esc(q.no)}"></label>
         <label>${L("الحالة","Status")}<select id="qStatus">${Object.entries(QST).map(([k,v])=>`<option value="${k}"${q.status===k?" selected":""}>${L(v[0],v[1])}</option>`).join("")}</select></label>
         <label>${L("لغة المستند","Document language")}<select id="qLang"><option value="both"${q.lang==="both"?" selected":""}>${L("عربي + إنجليزي","Arabic + English")}</option><option value="en"${q.lang==="en"?" selected":""}>English</option><option value="ar"${q.lang==="ar"?" selected":""}>عربي</option></select></label>
-        <label>${L("العملة","Currency")}<select id="qCur">${["AED","SAR","KWD","USD","EGP"].map(c=>`<option${q.cur===c?" selected":""}>${c}</option>`).join("")}</select></label></div>
+        <label>${L("عملة العميل","Client currency")}<select id="qCur">${[...new Set([...QCURS,q.cur])].map(c=>`<option${q.cur===c?" selected":""}>${c}</option>`).join("")}</select></label></div>
+      <div class="q-row q-fx"><label>${L("أسعارك بـ","Your prices in")}<select id="qBase">${[...new Set(["AED","USD",qBase(q)])].map(c=>`<option${qBase(q)===c?" selected":""}>${c}</option>`).join("")}</select></label>
+        <label class="w2" id="qRateBox"${qBase(q)===q.cur?" hidden":""}>${L("سعر الصرف","Exchange rate")}<div class="q-fxr" dir="ltr"><span>1 ${esc(qBase(q))} =</span><input id="qRate" type="number" min="0" step="any" value="${esc(+(+q.rate||1).toPrecision(6))}"><span>${esc(q.cur)}</span><button type="button" class="mini" id="qFx" title="${L("تحديث السعر","Refresh rate")}">🔄</button></div></label></div>
+      <div class="q-row q-chks"><label class="q-chk"><input type="checkbox" id="qUsd"${q.usd?" checked":""}${q.cur==="USD"?" disabled":""}> ${L("أظهر المعادل بالدولار","Show USD equivalent")}</label>
+        <label class="q-chk"${qBase(q)===q.cur?" hidden":""}><input type="checkbox" id="qRound"${q.round!==false?" checked":""}> ${L("تقريب الأسعار","Round prices")}</label></div>
+      <div id="qFxH">${qFxHint(q)}</div>
       <div class="q-row"><label class="w2">${L("العميل","Client")}<input id="qClient" list="rpClients" value="${esc(q.client)}" placeholder="${L("اسم العميل","Client name")}"></label>
         <label class="w2">${L("اسم المشروع","Project name")}<input id="qTitle" value="${esc(q.title)}" placeholder="${L("مثال: فيديو برومو","e.g. Promo video")}"></label></div>
       <div class="q-row"><label class="w2">${L("هاتف العميل (للعقد)","Client phone (for contract)")}<input id="qPhone" dir="ltr" value="${esc(q.clientPhone||"")}"></label>
         <label class="w2">${L("عنوان العميل (للعقد)","Client address (for contract)")}<input id="qAddr" value="${esc(q.clientAddr||"")}"></label></div>
-      <div class="q-items"><div class="q-ih"><span>${L("البند","Item")}</span><span>${L("الكمية","Qty")}</span><span>${L("سعر الوحدة","Unit price")}</span><span>${L("المبلغ","Amount")}</span><span></span></div>
+      <div class="q-items"><div class="q-ih"><span>${L("البند","Item")}</span><span>${L("الكمية","Qty")}</span><span>${L("سعر الوحدة","Unit price")} <small>${esc(qBase(q))}</small></span><span>${L("المبلغ","Amount")}</span><span></span></div>
         ${(q.items||[]).map((it,i)=>`<div class="q-it"><input data-qi="${i}" data-k="d" list="qSvc" value="${esc(it.d)}" placeholder="${L("وصف البند","Description")}"><input data-qi="${i}" data-k="qty" type="number" min="0" step="any" value="${esc(it.qty)}"><input data-qi="${i}" data-k="price" type="number" min="0" step="any" value="${esc(it.price)}"><span class="num q-amt">${QF((+it.qty||0)*(+it.price||0))}</span><button type="button" class="mini bad" data-qdel="${i}">✕</button></div>`).join("")}
         <datalist id="qSvc">${svc.map(s=>`<option value="${esc(s)}">`).join("")}</datalist>
         <button type="button" class="btn ghost sm" id="qAddIt">+ ${L("بند","Item")}</button></div>
-      <div class="q-row"><label>${L("خصم (مبلغ)","Discount (amount)")}<input id="qDisc" type="number" min="0" step="any" value="${esc(q.disc||0)}"></label>
+      <div class="q-row"><label>${L("خصم","Discount")} (${esc(qBase(q))})<input id="qDisc" type="number" min="0" step="any" value="${esc(q.disc||0)}"></label>
         <label>${L("الدفعة المقدمة %","Advance %")}<input id="qDep" type="number" min="0" max="100" value="${esc(q.dep)}"></label>
         <label>${L("صلاحية العرض (يوم)","Valid for (days)")}<input id="qValid" type="number" min="1" value="${esc(q.validDays)}"></label></div>
       <div class="q-row"><label>${L("الستوري بورد خلال (يوم عمل)","Storyboard within (working days)")}<input id="qSb" type="number" min="0" value="${esc(q.sbDays)}"></label>
@@ -1925,13 +1948,19 @@ function renderQEditor(){ const ed=$("#qEd"); if(!ed||!QED) return; const q=QED;
     <div class="q-prev"><div class="rp-mode"><button type="button" data-qv="quote" class="${QVIEW==="quote"?"on":""}">${L("عرض السعر","Quotation")}</button><button type="button" data-qv="contract" class="${QVIEW==="contract"?"on":""}">${L("العقد","Contract")}</button></div>
       <div class="rp-stage" id="qDoc" data-notr="1">${QVIEW==="quote"?qDoc(q):cDoc(q)}</div></div>
   </div>`;
-  const up=()=>{ const g=id=>$(id).value; Object.assign(q,{no:g("#qNo").trim(),status:g("#qStatus"),lang:g("#qLang"),cur:g("#qCur"),client:g("#qClient").trim(),title:g("#qTitle").trim(),clientPhone:g("#qPhone").trim(),clientAddr:g("#qAddr").trim(),
+  const up=()=>{ const g=id=>$(id).value; const pb=qBase(q), pc=q.cur, nb=g("#qBase"), nc=g("#qCur");
+    if(nb!==pb||nc!==pc){ q.base=nb; q.cur=nc; q.rate=fxRate(nb,nc); q.usdRate=fxRate(nb,"USD"); if(nc!==pc&&nc!=="USD"&&nb!==nc) q.usd=true; up2(); return; }
+    q.base=nb; q.rate=+g("#qRate")||q.rate||1; q.usd=$("#qUsd").checked&&nc!=="USD"; q.round=$("#qRound").checked;
+    Object.assign(q,{no:g("#qNo").trim(),status:g("#qStatus"),lang:g("#qLang"),cur:nc,client:g("#qClient").trim(),title:g("#qTitle").trim(),clientPhone:g("#qPhone").trim(),clientAddr:g("#qAddr").trim(),
     disc:+g("#qDisc")||0,dep:+g("#qDep")||0,validDays:+g("#qValid")||14,sbDays:+g("#qSb")||0,vidDays:+g("#qVid")||0,rev:+g("#qRev")||0,notes:g("#qNotes")});
     ed.querySelectorAll("[data-qi]").forEach(i=>{ const it=q.items[+i.dataset.qi]; if(it) it[i.dataset.k]=i.dataset.k==="d"?i.value:(+i.value||0); });
     ed.querySelectorAll(".q-it").forEach((r,i)=>{ const it=q.items[i]; if(it) r.querySelector(".q-amt").textContent=QF((+it.qty||0)*(+it.price||0)); });
-    $("#qDoc").innerHTML=QVIEW==="quote"?qDoc(q):cDoc(q); };
-  ed.querySelector(".q-form").addEventListener("input",up);
+    $("#qFxH").innerHTML=qFxHint(q); $("#qDoc").innerHTML=QVIEW==="quote"?qDoc(q):cDoc(q); };
+  const up2=()=>{ const sv=g2=>{ const e=$(g2); return e?e.value:""; }; Object.assign(q,{no:sv("#qNo").trim(),status:sv("#qStatus"),lang:sv("#qLang"),client:sv("#qClient").trim(),title:sv("#qTitle").trim(),clientPhone:sv("#qPhone").trim(),clientAddr:sv("#qAddr").trim(),notes:sv("#qNotes")});
+    ed.querySelectorAll("[data-qi]").forEach(i=>{ const it=q.items[+i.dataset.qi]; if(it) it[i.dataset.k]=i.dataset.k==="d"?i.value:(+i.value||0); }); renderQEditor(); };
+  ed.querySelector(".q-form").addEventListener("input",e=>{ if(e.target.id!=="qCur"&&e.target.id!=="qBase") up(); });
   ed.querySelector(".q-form").addEventListener("change",up);
+  $("#qFx").onclick=()=>{ const b=$("#qFx"); b.disabled=true; fxLoad(true).then(()=>{ q.rate=fxRate(qBase(q),q.cur); q.usdRate=fxRate(qBase(q),"USD"); up2(); toast(FX&&FX.live?L("تم تحديث سعر الصرف ✓","Exchange rate updated ✓"):L("تعذّر جلب السعر المباشر","Couldn't fetch the live rate")); }); };
   $("#qAddIt").onclick=()=>{ up(); q.items.push({d:"",qty:1,price:0}); renderQEditor(); };
   ed.querySelectorAll("[data-qdel]").forEach(b=>b.onclick=()=>{ up(); q.items.splice(+b.dataset.qdel,1); if(!q.items.length) q.items.push({d:"",qty:1,price:0}); renderQEditor(); });
   ed.querySelectorAll("[data-qv]").forEach(b=>b.onclick=()=>{ up(); QVIEW=b.dataset.qv; renderQEditor(); });
@@ -1943,13 +1972,14 @@ function renderQEditor(){ const ed=$("#qEd"); if(!ed||!QED) return; const q=QED;
   $("#qPdfQ").onclick=()=>{ up(); qPrint(qDoc(q),`Quotation ${q.no} - ${q.client||""}`); };
   $("#qPdfC").onclick=()=>{ up(); qPrint(cDoc(q),`Agreement ${q.no.replace("RMQ","RMA")} - ${q.client||""}`); };
   $("#qWa").onclick=()=>{ up(); const t=qTot(q), ar=q.lang!=="en";
-    const lines=ar?[`أهلًا ${q.client} 👋`,`هذا عرض السعر رقم *${q.no}*${q.title?` — ${q.title}`:""}:`,"",...q.items.filter(i=>i.d).map(i=>`• ${i.d} × ${QF(i.qty)} = ${QF(i.qty*i.price)} ${q.cur}`),
-        t.disc?`خصم: −${QF(t.disc)} ${q.cur}`:"",`*الإجمالي: ${QF(t.total)} ${q.cur}*`,`الدفعة المقدمة ${q.dep}%: ${QF(t.dep)} ${q.cur}`,`العرض صالح لمدة ${q.validDays} يومًا.`,"","— Remotion · remotioncreative@gmail.com"]
-      :[`Hello ${q.client} 👋`,`Here is quotation *${q.no}*${q.title?` — ${q.title}`:""}:`,"",...q.items.filter(i=>i.d).map(i=>`• ${i.d} × ${QF(i.qty)} = ${QF(i.qty*i.price)} ${q.cur}`),
-        t.disc?`Discount: −${QF(t.disc)} ${q.cur}`:"",`*Total: ${QF(t.total)} ${q.cur}*`,`Advance ${q.dep}%: ${QF(t.dep)} ${q.cur}`,`Valid for ${q.validDays} days.`,"","— Remotion · remotioncreative@gmail.com"];
+    const lines=ar?[`أهلًا ${q.client} 👋`,`هذا عرض السعر رقم *${q.no}*${q.title?` — ${q.title}`:""}:`,"",...q.items.filter(i=>i.d).map(i=>`• ${i.d} × ${QF(i.qty)} = ${QF(i.qty*qConv(q,i.price))} ${q.cur}`),
+        t.disc?`خصم: −${QF(t.disc)} ${q.cur}`:"",`*الإجمالي: ${QF(t.total)} ${q.cur}*${qUsd(q,t.total)!=null?` (≈ ${QF(qUsd(q,t.total))} USD)`:""}`,`الدفعة المقدمة ${q.dep}%: ${QF(t.dep)} ${q.cur}`,`العرض صالح لمدة ${q.validDays} يومًا.`,"","— Remotion · remotioncreative@gmail.com"]
+      :[`Hello ${q.client} 👋`,`Here is quotation *${q.no}*${q.title?` — ${q.title}`:""}:`,"",...q.items.filter(i=>i.d).map(i=>`• ${i.d} × ${QF(i.qty)} = ${QF(i.qty*qConv(q,i.price))} ${q.cur}`),
+        t.disc?`Discount: −${QF(t.disc)} ${q.cur}`:"",`*Total: ${QF(t.total)} ${q.cur}*${qUsd(q,t.total)!=null?` (≈ USD ${QF(qUsd(q,t.total))})`:""}`,`Advance ${q.dep}%: ${QF(t.dep)} ${q.cur}`,`Valid for ${q.validDays} days.`,"","— Remotion · remotioncreative@gmail.com"];
     window.open("https://wa.me/"+(String(q.clientPhone||"").replace(/\D/g,""))+"?text="+encodeURIComponent(lines.filter(x=>x!=="").join("\n").replace("\n\n•","\n•")),"_blank"); };
   $("#qToP").onclick=()=>{ up(); const t=qTot(q); openModal(null);
-    F.elements.client.value=q.client; F.elements.title.value=q.title; F.elements.total.value=t.total; F.elements.cur.value=["AED","SAR","EGP","USD"].includes(q.cur)?q.cur:"AED";
+    F.elements.client.value=q.client; F.elements.title.value=q.title; const pc=["AED","SAR","EGP","USD"].includes(q.cur)?q.cur:["AED","SAR","EGP","USD"].includes(qBase(q))?qBase(q):"AED";
+    F.elements.total.value=pc===q.cur?t.total:Math.round(qBaseTot(q)*fxRate(qBase(q),pc)); F.elements.cur.value=pc;
     F.elements.qty.value=q.items.reduce((s,i)=>s+(/فيديو|video|reel|ريل/i.test(i.d)?(+i.qty||0):0),0)||"";
     F.elements.details.value=[`${L("عرض السعر","Quotation")} ${q.no}`,...q.items.filter(i=>i.d).map(i=>`• ${i.d} × ${QF(i.qty)}`)].join("\n");
     picked=[...new Set(q.items.map(i=>i.d).filter(d=>SERVICES.includes(d)))]; renderPicker(); renderDf(null);
@@ -1970,7 +2000,7 @@ function qFoot(q){ const rc=rcfg(), D=qD(q);
 function qD(q){ return (ar,en,inline)=> q.lang==="en"?esc(en):q.lang==="ar"?esc(ar):(inline?`${esc(ar)} · ${esc(en)}`:`${esc(ar)}<small class="qd-en">${esc(en)}</small>`); }
 
 function qDoc(q){ const D=qD(q), t=qTot(q), dir=q.lang==="en"?"ltr":"rtl", c=esc(q.cur), valid=new Date((+q.createdAt||Date.now())+(+q.validDays||14)*864e5);
-  const rows=(q.items||[]).filter(i=>i.d||+i.price).map((i,n)=>`<tr><td class="idx">${String(n+1).padStart(2,"0")}</td><td class="pt">${esc(i.d)}</td><td class="num c">${QF(i.qty)}</td><td class="num">${QF(i.price)}</td><td class="num b">${QF((+i.qty||0)*(+i.price||0))}</td></tr>`).join("");
+  const rows=(q.items||[]).filter(i=>i.d||+i.price).map((i,n)=>`<tr><td class="idx">${String(n+1).padStart(2,"0")}</td><td class="pt">${esc(i.d)}</td><td class="num c">${QF(i.qty)}</td><td class="num">${QF(qConv(q,i.price))}</td><td class="num b">${QF((+i.qty||0)*qConv(q,i.price))}</td></tr>`).join("");
   const terms=[
     [`${D("الدفع","Payment")}`,q.lang==="en"?`${q.dep}% advance on approval to start the work (${QF(t.dep)} ${c}); the remaining ${100-q.dep}% before the final delivery.`:q.lang==="ar"?`${q.dep}% دفعة مقدمة عند الموافقة لبدء العمل (${QF(t.dep)} ${c})، و${100-q.dep}% المتبقية قبل التسليم النهائي.`:`${q.dep}% دفعة مقدمة عند الموافقة لبدء العمل (${QF(t.dep)} ${c})، و${100-q.dep}% المتبقية قبل التسليم النهائي.<br><span class="qd-en2">${q.dep}% advance on approval (${QF(t.dep)} ${c}); the remaining ${100-q.dep}% before final delivery.</span>`],
     [`${D("مدة التنفيذ","Timeline")}`,qT(q,`الستوري بورد خلال ${q.sbDays} يوم عمل من استلام الدفعة المقدمة، والفيديو خلال ${q.vidDays} يوم عمل من اعتماد الستوري بورد.`,`Storyboard within ${q.sbDays} working day(s) of the advance; video within ${q.vidDays} working day(s) of storyboard approval.`)],
@@ -1989,6 +2019,7 @@ function qDoc(q){ const D=qD(q), t=qTot(q), dir=q.lang==="en"?"ltr":"rtl", c=esc
       <div class="qd-tot"><div><span>${D("المجموع","Subtotal",1)}</span><b class="num">${QF(t.sub)} <small>${c}</small></b></div>
         ${t.disc?`<div><span>${D("خصم","Discount",1)}</span><b class="num" style="color:#0C8A56">−${QF(t.disc)} <small>${c}</small></b></div>`:""}
         <div class="grand"><span>${D("الإجمالي","Total",1)}</span><b class="num">${QF(t.total)} <small>${c}</small></b></div>
+        ${qUsd(q,t.total)!=null?`<div class="usd"><span>${D("ما يعادل بالدولار","USD equivalent",1)}</span><b class="num">≈ ${QF(qUsd(q,t.total))} <small>USD</small></b></div>`:""}
         <div><span>${D("الدفعة المقدمة","Advance",1)} ${q.dep}%</span><b class="num">${QF(t.dep)} <small>${c}</small></b></div></div></div>
     ${qFoot(q)}</div>`; }
 function qT(q,ar,en){ return q.lang==="en"?esc(en):q.lang==="ar"?esc(ar):`${esc(ar)}<br><span class="qd-en2">${esc(en)}</span>`; }
@@ -1997,8 +2028,8 @@ function cDoc(q){ const D=qD(q), t=qTot(q), c=esc(q.cur), rc=rcfg(), dir=q.lang=
   const CL=[
    ["نطاق الخدمات","Scope of Services",`يلتزم الطرف الأول بتقديم خدمات إنتاج الفيديو و/أو المحتوى المُنتَج بالذكاء الاصطناعي الموضحة في عرض السعر رقم ${q.no}${q.title?` («${q.title}»)`:""}، المرفق بهذه الاتفاقية والذي يُعدّ جزءًا لا يتجزأ منها. وأي أعمال خارج هذا النطاق تتطلب اتفاقًا كتابيًا منفصلًا ورسومًا إضافية.`,
      `The First Party shall provide the video production and/or AI-generated content services described in Quotation No. ${q.no}${q.title?` (“${q.title}”)`:""}, which is attached to and forms an integral part of this Agreement. Any work outside this scope requires a separate written agreement and additional fees.`],
-   ["القيمة وطريقة الدفع","Fees & Payment",`إجمالي قيمة الخدمات ${QF(t.total)} ${q.cur}. يدفع الطرف الثاني ${q.dep}% (${QF(t.dep)} ${q.cur}) دفعةً مقدمة لبدء العمل، و${rest}% المتبقية (${QF(t.total-t.dep)} ${q.cur}) قبل تسليم النسخة النهائية. ولا تُسلَّم الملفات النهائية إلا بعد سداد كامل المبلغ، ويتحمل الطرف الثاني أي رسوم تحويل.`,
-     `The total fee is ${q.cur} ${QF(t.total)}. The Second Party shall pay ${q.dep}% (${q.cur} ${QF(t.dep)}) as an advance to start the work, and the remaining ${rest}% (${q.cur} ${QF(t.total-t.dep)}) before delivery of the final version. Final files are delivered only after full payment; any transfer fees are borne by the Second Party.`],
+   ["القيمة وطريقة الدفع","Fees & Payment",`إجمالي قيمة الخدمات ${QF(t.total)} ${q.cur}${qUsd(q,t.total)!=null?` (ما يعادل ${QF(qUsd(q,t.total))} دولارًا أمريكيًا تقريبًا)`:""}. يدفع الطرف الثاني ${q.dep}% (${QF(t.dep)} ${q.cur}) دفعةً مقدمة لبدء العمل، و${rest}% المتبقية (${QF(t.total-t.dep)} ${q.cur}) قبل تسليم النسخة النهائية. ولا تُسلَّم الملفات النهائية إلا بعد سداد كامل المبلغ، ويتحمل الطرف الثاني أي رسوم تحويل.`,
+     `The total fee is ${q.cur} ${QF(t.total)}${qUsd(q,t.total)!=null?` (approx. USD ${QF(qUsd(q,t.total))})`:""}. The Second Party shall pay ${q.dep}% (${q.cur} ${QF(t.dep)}) as an advance to start the work, and the remaining ${rest}% (${q.cur} ${QF(t.total-t.dep)}) before delivery of the final version. Final files are delivered only after full payment; any transfer fees are borne by the Second Party.`],
    ["المواعيد والتسليم","Schedule & Delivery",`يسلّم الطرف الأول الستوري بورد خلال ${q.sbDays} يوم عمل من استلام الدفعة المقدمة، والفيديو خلال ${q.vidDays} يوم عمل من اعتماد الستوري بورد، عبر رابط تحميل إلكتروني. وتتوقف المدد أثناء انتظار مواد الطرف الثاني أو ملاحظاته أو موافقاته.`,
      `The First Party shall deliver the storyboard within ${q.sbDays} working day(s) of receiving the advance, and the video within ${q.vidDays} working day(s) of storyboard approval, via an online download link. Timelines pause while awaiting the Second Party’s materials, feedback or approvals.`],
    ["التعديلات","Revisions",`تشمل القيمة ${q.rev} جولات من التعديلات على الفكرة والستوري بورد فقط، وذلك قبل بدء إنتاج الفيديو. وبعد اعتماد الستوري بورد وإنتاج الفيديو لا تُقبل أي تعديلات، ويُعدّ أي تغيير يُطلب بعد ذلك عملًا جديدًا بتكلفة منفصلة.`,
