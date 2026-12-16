@@ -391,6 +391,8 @@ html[lang=en] .search input{padding:10px 14px 10px 38px}
 .nav button:hover{color:var(--text)}
 .nav button.on{color:var(--text);border-bottom:2px solid;border-image:var(--grad) 1}
 section.page{display:none}
+.team-nav{display:none}.team .team-nav{display:flex}body.team section.page#minePage.on{display:block}
+body.v-page.team .wrap>*:not(header):not(.nav):not(.banner):not(.page.on),body.v-page.team #addBtn{display:none!important}
 body:not(.team) section.page.on{display:block}
 body.v-page:not(.team) .wrap>*:not(header):not(.nav):not(.banner):not(.page.on),body.v-page #addBtn{display:none!important}
 .fin-t.left .v{color:var(--strong)} .fin-t.left{border-color:var(--accent-line)} .fin-t.out .v{color:var(--amber)} .fin-t .v .pct{font-size:12px;color:var(--muted);font-weight:500}
@@ -682,6 +684,7 @@ html[lang=en] .ac-v{text-align:left}
   <div class="banner" id="banner">تعذّر الوصول إلى البيانات الآن — تأكد من الاتصال بالإنترنت وحدّث الصفحة.</div>
 
   <nav class="nav money-only" id="nav"><button type="button" data-v="proj" class="on">المشاريع</button><button type="button" data-v="team">الفريق</button><button type="button" data-v="report">كشف حساب</button><button type="button" data-v="clients">بوابة العملاء</button><button type="button" data-v="quotes">عروض الأسعار</button><button type="button" data-v="prices">الأسعار</button><button type="button" data-v="cal">التقويم</button><button type="button" data-v="stats">التحليل</button><button type="button" data-v="subs">اشتراكاتي</button><button type="button" data-v="plan">توزيع الدخل</button><button type="button" data-v="budget">مصروفاتي</button></nav>
+  <nav class="nav team-nav" id="tnav"><button type="button" data-v="proj" class="on">المشاريع</button><button type="button" data-v="mine">مستحقاتي</button></nav>
 
   <section class="money-only page" id="subsPage">
     <section class="fin">
@@ -997,11 +1000,11 @@ html[lang=en] .ac-v{text-align:left}
   </section>
   </section>
 
-  <section class="panel mine" id="minePanel">
+  <section class="page" id="minePage"><section class="panel mine" id="minePanel">
     <div class="fin-h"><div><b>مستحقاتي</b> <span class="en">My payouts</span></div><span class="per" id="mineName"></span></div>
     <div class="mine-total" id="mineTotal">0</div>
     <table class="ptable"><thead><tr><th>الوصف</th><th>المبلغ</th><th>التاريخ</th><th>الحالة</th></tr></thead><tbody id="mineBody"></tbody></table>
-  </section>
+  </section></section>
 
   <div class="toolbar">
     <label class="fl grow"><span>بحث <span class="en">Search</span></span><div class="search">
@@ -1561,7 +1564,7 @@ function applyRes(res){
     document.body.classList.toggle("team",ROLE!=="owner");
     document.body.classList.toggle("member",ROLE==="member");
     const t=$("#roleTag"); t.style.display=""; t.textContent=(ROLE==="owner"?"Owner":ROLE==="lead"?"Team Leader":"Team")+" · "+ME; $("#logoutBtn").style.display="";
-    setView(({"#subs":"subs","#budget":"budget","#team":"team","#plan":"plan","#report":"report","#clients":"clients","#cal":"cal","#stats":"stats","#quotes":"quotes","#prices":"prices"})[location.hash]||"proj"); }
+    setView(({"#subs":"subs","#budget":"budget","#team":"team","#plan":"plan","#report":"report","#clients":"clients","#cal":"cal","#stats":"stats","#quotes":"quotes","#prices":"prices","#mine":"mine"})[location.hash]||"proj"); }
   renderAll();
 }
 // --- subscriptions page (owner)
@@ -2200,13 +2203,14 @@ function renderPrices(){ const box=$("#plBox"); if(!box||ROLE!=="owner") return;
     PLED=null; quick("q_save",{quote:rec},()=>{ PL=rec; },L("تم حفظ قائمة الأسعار ✓","Price list saved ✓")); renderPrices(); }; }
 
 function renderAll(){render(); renderTeam(); renderMine(); renderAI(); renderSubs(); renderBudget(); renderPlan(); renderReport(); renderClients(); if($("#calPage").classList.contains("on")) renderCal(); if($("#quotesPage").classList.contains("on")&&!QED) renderQuotes(); if($("#pricesPage").classList.contains("on")&&!PLED) renderPrices(); if($("#statsPage").classList.contains("on")) renderStats();}
-function setView(v){ if(ROLE!=="owner") v="proj";
+function setView(v){ if(ROLE!=="owner"&&v!=="mine") v="proj"; if(ROLE==="owner"&&v==="mine") v="proj"; $("#minePage").classList.toggle("on",v==="mine");
   document.body.classList.toggle("v-page",v!=="proj");
   $("#subsPage").classList.toggle("on",v==="subs"); $("#teamPage").classList.toggle("on",v==="team"); $("#planPage").classList.toggle("on",v==="plan"); $("#budgetPage").classList.toggle("on",v==="budget"); $("#reportPage").classList.toggle("on",v==="report"); $("#clientsPage").classList.toggle("on",v==="clients"); $("#calPage").classList.toggle("on",v==="cal"); $("#quotesPage").classList.toggle("on",v==="quotes"); if(v==="quotes") renderQuotes(); $("#pricesPage").classList.toggle("on",v==="prices"); if(v==="prices") renderPrices(); $("#statsPage").classList.toggle("on",v==="stats"); if(v==="cal") renderCal(); if(v==="stats") renderStats();
-  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  document.querySelectorAll("#nav button,#tnav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
   history.replaceState(null,"",location.pathname+location.search+(v==="proj"?"":"#"+v));
   window.scrollTo(0,0); }
 $("#nav").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(b)setView(b.dataset.v)});
+$("#tnav").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(b)setView(b.dataset.v)});
 const day0=()=>{const t=new Date();t.setHours(0,0,0,0);return t};
 function nextPay(day){const t=day0();const mk=(y,m)=>new Date(y,m,Math.min(day,new Date(y,m+1,0).getDate()));let d=mk(t.getFullYear(),t.getMonth());if(d<t)d=mk(t.getFullYear(),t.getMonth()+1);return d}
 const inDays=k=>k===0?"اليوم":k===1?"غدًا":`بعد ${k} يوم`;
