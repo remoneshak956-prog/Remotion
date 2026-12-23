@@ -50,19 +50,24 @@
   /* /reviews/manage/ : show, hide or delete */
   var man=$('#mgList');
   if(man){
-    var k=(location.hash.match(/k=([\w-]+)/)||[])[1]||mem('rm-admin')||'',st=$('#mgMsg');
-    var draw=function(items){man.textContent='';st.textContent=items.length?items.length+' تعليق':'لا توجد تعليقات بعد.';
+    var en=/[?&]lang=en/.test(location.search),L=function(a,e){return en?e:a},D=document.documentElement;
+    if(en){D.lang='en';D.dir='ltr';document.querySelectorAll('[data-en]').forEach(function(x){x.textContent=x.dataset.en})}
+    if(window.self!==window.top){D.classList.add('emb');try{var fr=window.frameElement;if(fr&&window.ResizeObserver)new ResizeObserver(function(){fr.style.height=Math.ceil(document.body.getBoundingClientRect().height)+4+'px'}).observe(document.body)}catch(e){}}
+    var k=(location.hash.match(/k=([\w-]+)/)||[])[1]||mem('rm-admin')||'',st=$('#mgMsg'),kf=$('#mgKey');
+    var ask=function(m){st.textContent=m;kf.hidden=false};
+    var draw=function(items){man.textContent='';st.textContent=items.length?L('عدد التعليقات: ','Comments: ')+items.length:L('لا توجد تعليقات بعد.','No comments yet.');
       items.forEach(function(c){var w=el('div','mg'+(c.s?'':' off'));w.appendChild(card({name:c.n,company:c.c,text:c.x,stars:c.r}));
-        var b=el('div','row'),t=el('button','btn btn-sm'+(c.s?' btn-ghost':''),c.s?'إخفاء':'إظهار على الموقع'),d=el('button','btn btn-sm btn-ghost','حذف');
-        b.appendChild(el('span','state',(c.s?'ظاهر':'مخفي')+' · '+new Date(c.t).toLocaleDateString('en-GB')));
+        var b=el('div','row'),t=el('button','btn btn-sm'+(c.s?' btn-ghost':''),c.s?L('إخفاء','Hide'):L('إظهار على الموقع','Show on the site')),d=el('button','btn btn-sm btn-ghost',L('حذف','Delete'));
+        b.appendChild(el('span','state',(c.s?L('ظاهر','Live'):L('مخفي','Hidden'))+' · '+new Date(c.t).toLocaleDateString('en-GB')));
         t.onclick=function(){t.disabled=true;act({action:'set',id:c.id,show:!c.s})};
-        d.onclick=function(){if(!d.dataset.sure){d.dataset.sure=1;d.textContent='متأكد؟ اضغط للحذف النهائي';return}d.disabled=true;act({action:'remove',id:c.id})};
+        d.onclick=function(){if(!d.dataset.sure){d.dataset.sure=1;d.textContent=L('متأكد؟ اضغط للحذف النهائي','Sure? Tap to delete for good');return}d.disabled=true;act({action:'remove',id:c.id})};
         b.appendChild(t);b.appendChild(d);w.appendChild(b);man.appendChild(w)})};
     var act=function(b){b.key=k;return post(b).then(function(r){if(!r.ok)throw r.error;if(r.invite){
-        var u=location.origin+'/reviews/#i='+r.invite;$('#mgLink').value=u;$('#mgBox').hidden=false;
+        var u=location.origin+'/reviews/#i='+r.invite;$('#mgLink').value=u;$('#mgBox').hidden=false;kf.hidden=true;mem('rm-admin',k);
         $('#mgWa').href='https://wa.me/?text='+encodeURIComponent('أهلاً 👋\nيهمني رأيك في الشغل معايا. اكتبه هنا في أقل من دقيقة، وهيظهر على موقعي. الاسم اختياري:\n'+u)}
-        draw(r.items)}).catch(function(e){st.textContent=e==='key'?'رابط الإدارة غير صحيح. افتحه كاملاً كما أُرسل لك.':'تعذّر الاتصال. حدّث الصفحة وحاول مرة أخرى.'})};
-    if(!k)st.textContent='افتح هذه الصفحة من رابط الإدارة الخاص بك.';
-    else act({action:'all'}).then(function(){if(!$('#mgBox').hidden){mem('rm-admin',k);history.replaceState(null,'',location.pathname)}});
-    $('#mgCopy').onclick=function(){var i=$('#mgLink'),b=this;i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(function(){document.execCommand('copy')}).then(function(){b.textContent='تم النسخ'})}}
+        draw(r.items)}).catch(function(e){e==='key'?ask(L('الرابط غير صحيح. الصقه كاملاً.','That link is not right. Paste the whole link.')):st.textContent=L('تعذّر الاتصال. حدّث الصفحة وحاول مرة أخرى.','Could not connect. Refresh and try again.')})};
+    kf.addEventListener('submit',function(ev){ev.preventDefault();var v=kf.elements.k.value.trim();k=(v.match(/k=([\w-]+)/)||[])[1]||v;st.textContent=L('جارٍ الفتح…','Opening…');act({action:'all'})});
+    if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+    if(!k)ask('');else{st.textContent=L('جارٍ التحميل…','Loading…');act({action:'all'})}
+    $('#mgCopy').onclick=function(){var i=$('#mgLink'),b=this;i.select();(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(function(){document.execCommand('copy')}).then(function(){b.textContent=L('تم النسخ','Copied')})}}
 })();

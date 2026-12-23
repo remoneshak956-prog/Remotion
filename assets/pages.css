@@ -83,3 +83,6 @@ fieldset{border:0}legend{font-size:14px;color:#ccc;margin-bottom:6px}
 @media(max-width:860px){.cm{grid-template-columns:1fr;gap:34px}}
 .cm h1{font-size:clamp(32px,3.8vw,50px)}
 .from{margin-top:24px;font-size:17px;color:#c4c4c8}.from b{font-size:28px;font-weight:600;color:#fff;margin-inline-start:6px}
+.emb,.emb body{background:#000}.emb .top,.emb .pf{display:none}.emb .mgp{padding:22px 0 10px}.emb .mgp h1{font-size:26px}.emb .wrap{padding-left:18px;padding-right:18px}
+#mgKey{max-width:none;display:grid;gap:14px}
+.mgp .box{margin-top:18px}
