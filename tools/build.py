@@ -59,7 +59,7 @@ def shell(lang, title, desc, path, body, alt=None, ld=None, img=None):
 <html lang="{lang}" dir="{'rtl' if ar else 'ltr'}">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
-<link rel="canonical" href="{SITE}{path}">{alts}<link rel="icon" href="/projects/app/favicon-48.png">
+<link rel="canonical" href="{SITE}{path}">{alts}<link rel="icon" href="/projects/app/favicon-48.png"><link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/assets/app/site-apple-180.png"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Portfolio"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Remotion Creative"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{SITE}{path}"><meta property="og:image" content="{img}"><meta name="twitter:card" content="summary_large_image">
 {FONTS}<link rel="stylesheet" href="/assets/pages.css">{lds}</head>
 <body>
