@@ -1,0 +1,25 @@
+{
+  "id": "/projects/",
+  "name": "Remotion — Projects",
+  "short_name": "Remotion",
+  "description": "Remotion projects dashboard",
+  "start_url": "/projects/",
+  "scope": "/projects/",
+  "display": "standalone",
+  "background_color": "#0A0A0A",
+  "theme_color": "#0A0A0A",
+  "lang": "ar",
+  "dir": "auto",
+  "categories": ["business", "productivity"],
+  "launch_handler": { "client_mode": ["navigate-existing", "auto"] },
+  "icons": [
+    { "src": "app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "app/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Calendar · التقويم", "url": "/projects/#cal", "icons": [{ "src": "app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Quotations · عروض الأسعار", "url": "/projects/#quotes", "icons": [{ "src": "app/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Prices · الأسعار", "url": "/projects/#prices", "icons": [{ "src": "app/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
