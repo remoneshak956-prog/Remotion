@@ -1,6 +1,6 @@
 // Remotion dashboard service worker: always asks the network first, so every site update reaches the app;
 // the saved copy is used only when there is no connection. Data requests are never stored here.
-const C = 'rm-app-v2', SHELL = '/projects/';
+const C = 'rm-app-v3', SHELL = '/projects/';
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll([SHELL, '/projects/app/icon-192.png'])).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('rm-app-') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
@@ -18,4 +18,20 @@ self.addEventListener('fetch', e => {
     e.respondWith(fetch(r).then(x => { if (x.ok) { const k = x.clone(); e.waitUntil(caches.open(C).then(c => c.put(SHELL, k))); } return x; })
       .catch(() => caches.match(SHELL).then(x => x || Response.error())));
   }
+});
+// ---- notifications ----
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data.json(); } catch (x) {}
+  const ar = d.lang !== 'en', o = { body: d.body || '', icon: '/projects/app/icon-192.png', badge: '/projects/app/badge-96.png', data: { url: String(d.url || '/projects/') }, lang: ar ? 'ar' : 'en', dir: ar ? 'rtl' : 'ltr' };
+  if (d.tag) { o.tag = d.tag; o.renotify = true; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Remotion', o).then(() => self.registration.getNotifications()).then(l => navigator.setAppBadge && navigator.setAppBadge(l.length || 1)).catch(() => {}));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const u = new URL((e.notification.data || {}).url || '/projects/', self.location.origin), url = u.origin === self.location.origin && u.pathname.startsWith('/projects/') ? u.href : self.location.origin + '/projects/';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => {
+    const w = l.find(c => { const x = new URL(c.url); return x.pathname.startsWith('/projects/') && !x.searchParams.has('c'); });
+    if (!w) return self.clients.openWindow(url);
+    w.postMessage({ open: new URL(url).hash }); return w.focus();
+  }));
 });

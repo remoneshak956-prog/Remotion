@@ -713,7 +713,10 @@ select.qs{background:var(--surface2);border:1px solid var(--line2);color:var(--t
 .inst-c{background:var(--surface);border:1px solid var(--line2);border-radius:18px;padding:24px;max-width:340px;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--text)}
 .inst-c ol{margin:0;padding-inline-start:20px;align-self:stretch;font-size:14px;line-height:2}.inst-c .t-sub{text-align:center}
 .upd{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:70;background:linear-gradient(90deg,#0E94EA,#055EF6);color:#fff;border:0;border-radius:99px;padding:11px 20px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 10px 30px -10px rgba(5,94,246,.7)}
-@media print{.upd,.inst{display:none!important}}
+@media print{.upd,.inst,.push-ask{display:none!important}}
+.push-ask{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:14px;padding:12px 16px;margin-bottom:16px;font-size:13.5px;color:var(--text)}.push-ask[hidden]{display:none}.push-ask>span{flex:1 1 200px;line-height:1.7}
+#bellBtn.off{opacity:.65}#bellBtn.off::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--amber);margin-inline-start:6px}
+.push-ev{list-style:none;margin:0;padding:0;align-self:stretch;font-size:13.5px;line-height:2.1}.push-msg{font-size:13px;line-height:1.7;text-align:center}.push-msg.bad{color:var(--red)}.push-msg.good{color:var(--green)}
 
 .cal-ag{display:none;flex-direction:column;gap:6px;margin-top:12px}.cal-a{display:flex;gap:12px;align-items:center;text-align:start;background:var(--surface2);border:1px solid var(--line);border-inline-start:3px solid var(--accent);border-radius:10px;padding:10px 12px;color:var(--text);font:inherit;font-size:13px;cursor:pointer}.cal-a b{min-width:22px;font-size:15px}.cal-a.late{border-inline-start-color:var(--red)}.cal-a.soon{border-inline-start-color:var(--amber)}.cal-a.done{border-inline-start-color:var(--green);color:var(--muted)}
 .ld-g{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
@@ -722,6 +725,7 @@ select.qs{background:var(--surface2);border:1px solid var(--line2);color:var(--t
 
 /* ===== phone layout ===== */
 @media screen and (max-width:820px){
+  .push-ask>span{flex-basis:100%}
   header{flex-wrap:wrap;gap:12px}
   .hdr-actions{flex-wrap:wrap;gap:8px;width:100%}
   .hdr-actions .role{white-space:nowrap}
@@ -772,6 +776,7 @@ select.qs{background:var(--surface2);border:1px solid var(--line2);color:var(--t
     <div class="hdr-actions">
       <button class="theme-btn" type="button" aria-label="Theme"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><span class="th-name"></span></button>
       <button class="lang-btn" type="button">English</button>
+      <button class="inst-btn" id="bellBtn" type="button" data-notr="1" hidden>🔔</button>
       <button class="inst-btn" id="instBtn" type="button" hidden>📲 ثبّت التطبيق</button>
       <span class="role" id="roleTag" style="display:none"></span>
       <button class="out-btn" id="logoutBtn" type="button" style="display:none" title="Log out">⎋ خروج</button>
@@ -990,6 +995,7 @@ select.qs{background:var(--surface2);border:1px solid var(--line2);color:var(--t
     </section>
   </section>
 
+  <section class="push-ask" id="pushAsk" hidden data-notr="1"></section>
   <section class="panel today" id="todayBox" hidden></section>
   <section class="kpis">
     <div class="kpi hl"><div class="l">مشاريع جارية <span class="en">Active</span></div><div class="v" id="kActive">0</div></div>
@@ -1225,6 +1231,7 @@ select.qs{background:var(--surface2);border:1px solid var(--line2);color:var(--t
 <div class="toast" id="toast"></div>
 <button class="upd" id="updBar" type="button" hidden>✨ نسخة جديدة متاحة — اضغط للتحديث</button>
 <div class="inst" id="instBox" hidden data-notr="1"></div>
+<div class="inst" id="pushBox" hidden data-notr="1"></div>
 <div class="inst" id="pdfBox" hidden data-notr="1"></div>
 <div class="wa" id="wa"><div class="wa-h"><b id="waTitle">أرسل للفريق عبر واتساب</b><button type="button" class="wa-x" id="waClose">✕</button></div><div class="wa-sub" id="waSub"></div><div class="wa-list" id="waList"></div><button type="button" class="wa-copy" id="waCopy">📋 انسخ الرسالة (لمجموعة واتساب)</button><div class="wa-note">يفتح واتساب والرسالة جاهزة — فقط اضغط Send.</div></div>
 <div class="gate" id="gate"><button class="theme-btn" type="button" aria-label="Theme"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><span class="th-name"></span></button><button class="lang-btn" type="button">English</button><form class="box" id="gateForm" autocomplete="off">
@@ -1575,7 +1582,7 @@ $("#dlvView").addEventListener("click",e=>{const b=e.target.closest("[data-dlv]"
 $("#dlvSave").onclick=()=>{ if(!editing) return; const t=$("#dlvText").value.trim(), id=editing.id, now=Date.now();
   const mut=()=>{ const it=items.find(x=>x.id===id); [it,editing].forEach(o=>{ if(!o) return; o.delivery=t; o.deliveredAt=t?now:""; o.deliveredBy=t?ME:""; o.updatedAt=now; o.updatedBy=ME; }); };
   quick("deliver",{id,delivery:t},mut,t?L("تم رفع رابط التسليم ✓","Delivery link saved ✓"):L("تمت إزالة الرابط","Link removed")); if(editing) renderDlv(editing); };
-function closeModal(){$("#ov").classList.remove("show");editing=null}
+function closeModal(){$("#ov").classList.remove("show");editing=null; if(OPENP) setTimeout(pushOpen,0)}
 $("#addBtn").onclick=()=>openModal(null);
 $("#cancel").onclick=closeModal;
 $("#ov").addEventListener("mousedown",e=>{if(e.target.id==="ov")closeModal()});
@@ -1668,14 +1675,18 @@ async function api(action,extra={}){
 }
 function applyRes(res){
   items=res.items||[]; PAYOUTS=res.payouts||[]; TEAM=res.team||[]; PEOPLE=res.people||[]; EXP=res.expenses||[]; SUBS=res.subs||[]; CLIENTS=res.clients||CLIENTS; ICS_KEY=res.icsKey||ICS_KEY; NOTES=res.notes||NOTES; MY_ICS=res.myIcs||MY_ICS; if(res.quotes){ QUOTES=res.quotes.filter(q=>q.id!=="pricelist"); const pl=res.quotes.find(q=>q.id==="pricelist"); if(pl&&Array.isArray(pl.sections)) PL=pl; } BUD=res.budget||[]; {const allS=res.spend||[]; SPEND=allS.filter(x=>!/^(in_|sv_|tr_)/.test(x.cat)); EXTRA=allS.filter(x=>/^in_/.test(x.cat)); SAVE=allS.filter(x=>/^sv_/.test(x.cat)); TRANS=allS.filter(x=>/^tr_/.test(x.cat));} PHONES=res.phones||{};
-  ME=res.me||ME;
+  ME=res.me||ME; if(res.pushKey) PUSHKEY=res.pushKey;
   if(res.role!==ROLE){ ROLE=res.role;
     document.body.classList.toggle("team",ROLE!=="owner");
     document.body.classList.toggle("member",ROLE==="member");
     const t=$("#roleTag"); t.style.display=""; t.textContent=(ROLE==="owner"?"Owner":ROLE==="lead"?"Team Leader":"Team")+" · "+ME; $("#logoutBtn").style.display="";
     setView(({"#subs":"subs","#budget":"budget","#team":"team","#plan":"plan","#report":"report","#clients":"clients","#cal":"cal","#stats":"stats","#quotes":"quotes","#prices":"prices","#mine":"mine","#load":"load"})[location.hash]||"proj"); }
-  renderAll();
+  renderAll(); pushOpen();
 }
+// --- a tapped notification opens its project
+let PUSHKEY="", OPENP=/^#p=./.test(location.hash)?decodeURIComponent(location.hash.slice(3)):"", pushSync=()=>{};
+function pushOpen(){ pushSync(); if(!OPENP) return; const p=items.find(x=>String(x.id)===OPENP); if(!p||$("#ov").classList.contains("show")) return;
+  OPENP=""; history.replaceState(null,"",location.pathname+location.search); openModal(p); }
 // --- subscriptions page (owner)
 let SUBS=[];
 // --- WhatsApp: open a ready message to whoever was assigned
@@ -3063,7 +3074,7 @@ async function enter(){
   try{ await api("get"); $("#gate").classList.add("hide"); }
   catch(e){ if(!String(e&&e.message||e).includes("PIN")) $("#gErr").textContent="تعذّر الاتصال — حاول مرة أخرى"; }
 }
-$("#logoutBtn").addEventListener("click",()=>{ store("rm_pin",null); store("rm_cache",null); location.reload(); });
+$("#logoutBtn").addEventListener("click",async()=>{ await Promise.race([pushOff().catch(()=>{}),new Promise(r=>setTimeout(r,4000))]); store("rm_pin",null); store("rm_cache",null); location.reload(); });
 $("#gateForm").addEventListener("submit",e=>{e.preventDefault();PIN=$("#gPin").value.trim();store("rm_pin",PIN);enter()});
 render();
 const PORTAL=new URLSearchParams(location.search).get("c");
@@ -3091,12 +3102,57 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
     box.innerHTML=`<div class="inst-c"><img src="/projects/app/icon-192.png" alt="" width="64" height="64"><b>${L("ثبّت تطبيق Remotion","Install the Remotion app")}</b><ol>${st.map(x=>`<li>${x}</li>`).join("")}</ol><div class="t-sub">${L("سيطلب منك الرمز السري مرة واحدة عند أول فتح.","It asks for your PIN once, the first time you open it.")}</div><button type="button" class="btn primary sm">${L("تمام","OK")}</button></div>`; box.hidden=false; };
   box.addEventListener("click",e=>{ if(e.target===box||e.target.closest("button")) box.hidden=true; });
   // app shortcuts when the app is already open
-  window.addEventListener("hashchange",()=>{ const v=location.hash.slice(1); if(ROLE&&["subs","budget","team","plan","report","clients","cal","stats","quotes","prices","mine","load"].includes(v)) setView(v); });
+  window.addEventListener("hashchange",()=>{ const v=location.hash.slice(1); if(/^p=./.test(v)){ OPENP=decodeURIComponent(v.slice(2)); if(ROLE) pushOpen(); return; } if(ROLE&&["subs","budget","team","plan","report","clients","cal","stats","quotes","prices","mine","load"].includes(v)) setView(v); });
   // an app can stay open for days: offer a reload when the site has a newer version
   const mine=Date.parse(document.lastModified); let last=Date.now();
   document.addEventListener("visibilitychange",()=>{ if(document.visibilityState!=="visible"||Date.now()-last<6e5) return; last=Date.now();
     fetch("/projects/",{method:"HEAD",cache:"no-store"}).then(r=>{ const t=Date.parse(r.headers.get("last-modified")||""); if(r.ok&&t&&mine&&t>mine+2000) $("#updBar").hidden=false; }).catch(()=>{}); });
   $("#updBar").onclick=()=>location.reload();
+})();
+
+// ===== phone notifications =====
+let pushOff=async()=>{};
+(function(){ if(document.documentElement.classList.contains("portal")) return;
+  const bell=$("#bellBtn"), ask=$("#pushAsk"), box=$("#pushBox"), ua=navigator.userAgent, can="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+  const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1), alone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  const device=ios?"iPhone":/Android/.test(ua)?"Android":/Windows/.test(ua)?"Windows":/Mac/.test(ua)?"Mac":"Other";
+  const perm=()=>can?Notification.permission:"none", reg=()=>Promise.race([navigator.serviceWorker.ready,new Promise((_,j)=>setTimeout(()=>j(new Error("SW")),10000))]);
+  const isOn=()=>can&&perm()==="granted"&&!!load("rm_push"), mark=s=>[s.endpoint,ME,LANG].join("|");
+  const key=()=>Uint8Array.from(atob(PUSHKEY.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+  const same=s=>{ const a=s.options&&s.options.applicationServerKey; if(!a) return true; const x=new Uint8Array(a), y=key(); return x.length===y.length&&x.every((v,i)=>v===y[i]); };
+  function paint(){ const on=isOn(), usable=PUSHKEY&&(can||(ios&&!alone)); bell.hidden=!usable; bell.classList.toggle("off",!on); bell.title=L("الإشعارات","Notifications"); bell.setAttribute("aria-label",bell.title);
+    ask.hidden=!(usable&&can&&!on&&perm()!=="denied"&&!load("rm_push_no"));
+    if(!ask.hidden&&!ask.innerHTML) ask.innerHTML=`<span>🔔 ${L("فعّل الإشعارات لتصلك المراجعات والتعليقات والمواعيد أولًا بأول.","Turn on notifications to hear about reviews, comments and deadlines right away.")}</span><button type="button" class="btn primary sm" data-pu="on">${L("تفعيل","Turn on")}</button><button type="button" class="mini" data-pu="no">${L("ليس الآن","Not now")}</button>`; }
+  async function subscribe(){ const r=await reg(); let s=await r.pushManager.getSubscription(); if(s&&!same(s)){ await s.unsubscribe(); s=null; }
+    if(!s) s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key()});
+    const j=s.toJSON(); await api("push_sub",{sub:{endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,lang:LANG,device}}); store("rm_push",mark(s)); return s; }
+  // each launch: renew the registration if the phone, the person or the language changed
+  let synced=false; pushSync=()=>{ paint(); if(synced||!online||!PUSHKEY||!isOn()) return; synced=true;
+    reg().then(r=>r.pushManager.getSubscription()).then(s=>{ if(!s||!same(s)||mark(s)!==load("rm_push")) return subscribe(); }).catch(e=>console.log(e)).then(paint); };
+  pushOff=async()=>{ if(!can||!load("rm_push")) return; const s=await (await reg()).pushManager.getSubscription(); store("rm_push",null); if(s){ const ep=s.endpoint; await Promise.all([s.unsubscribe(),call({action:"push_off",endpoint:ep})]); } };
+  const EV={ owner:[["🚀","عمل جاهز لمراجعتك","Work ready for your review"],["💬","تعليقات وأسئلة الفريق","Team comments and questions"],["📦","روابط التسليم والمشاريع المكتملة","Deliveries and finished projects"],["☀️","ملخص صباحي: المواعيد والمدفوعات","Morning summary: deadlines and payments"]],
+    team:[["📌","مشروع جديد لك أو تغيير موعد","New projects and deadline changes"],["✅","الموافقات وطلبات التعديل","Approvals and change requests"],["💬","التعليقات على مشاريعك","Comments on your projects"],["💰","عند تحويل مبلغ لك","When you get paid"],["☀️","ملخص صباحي بمواعيدك","Morning summary of your deadlines"]] };
+  function dlg(msg="",cls=""){ const on=isOn(), needApp=ios&&!alone, den=perm()==="denied"; let mid, act;
+    if(needApp){ mid=`<div class="push-msg">${L("على الآيفون تعمل الإشعارات من التطبيق المثبّت فقط. ثبّته أولًا، ثم افتحه من أيقونته وفعّل الإشعارات من داخله.","On iPhone, notifications only work in the installed app. Install it, open it from its icon, then turn them on there.")}</div>`; act=`<button type="button" class="btn primary sm" data-pu="inst">📲 ${L("طريقة التثبيت","How to install")}</button>`; }
+    else if(den){ mid=`<div class="push-msg">${ios?L("الإشعارات محظورة على هذا الهاتف. افتح Settings ثم Notifications ثم Remotion وفعّل Allow Notifications، ثم عد إلى هنا.","Notifications are blocked on this phone. Open Settings, Notifications, Remotion, turn on Allow Notifications, then come back."):L("الإشعارات محظورة في المتصفح. اسمح بـ Notifications لهذا الموقع من الإعدادات، ثم عد إلى هنا.","Notifications are blocked in the browser. Allow Notifications for this site in its settings, then come back.")}</div>`; act=""; }
+    else { mid=`<ul class="push-ev">${EV[ROLE==="owner"?"owner":"team"].map(x=>`<li>${x[0]} ${L(x[1],x[2])}</li>`).join("")}</ul>`;
+      act=on?`<button type="button" class="btn primary sm" data-pu="test">${L("أرسل إشعارًا تجريبيًا","Send a test")}</button><button type="button" class="mini" data-pu="off">${L("إيقاف على هذا الجهاز","Turn off on this device")}</button>`:`<button type="button" class="btn primary sm" data-pu="on">${L("تفعيل الإشعارات","Turn on notifications")}</button>`; }
+    box.innerHTML=`<div class="inst-c"><img src="/projects/app/icon-192.png" alt="" width="56" height="56"><b>${on&&!needApp?L("الإشعارات مفعّلة على هذا الجهاز","Notifications are on for this device"):L("إشعارات Remotion","Remotion notifications")}</b>${mid}${msg?`<div class="push-msg ${cls}">${msg}</div>`:""}${act}<button type="button" class="mini" data-pu="x">${L("إغلاق","Close")}</button></div>`; box.hidden=false; }
+  const wait=b=>{ if(b){ b.disabled=true; b.textContent=L("لحظة…","One moment…"); } };
+  async function test(){ const s=await (await reg()).pushManager.getSubscription(); if(!s) throw new Error("NOSUB"); const res=await api("push_test",{endpoint:s.endpoint}), r=(res.push||[])[0], ok=r&&r.code>=200&&r.code<300;
+    if(ok) dlg(L("تم الإرسال ✓ سيظهر خلال ثوانٍ.","Sent ✓ It should appear within seconds."),"good");
+    else { if(!r||r.code===404||r.code===410) store("rm_push",null); dlg(L("تم تسجيل الجهاز، لكن لم يُرسل الإشعار","The device is registered, but the notification was not sent")+` (${esc(String(r?r.code+" "+r.text:"—")).slice(0,140)})`,"bad"); } }
+  async function on(b){ let p; try{ p=await Notification.requestPermission(); }catch{ p=perm(); }   // must be the first thing after the tap
+    if(p!=="granted"){ paint(); dlg(p==="denied"?"":L("اختر Allow (سماح) لتعمل الإشعارات.","Choose Allow so notifications can work."),"bad"); return; }
+    wait(b); try{ await subscribe(); paint(); await test(); }catch(e){ console.log(e); paint(); dlg(L("لم يكتمل التفعيل، حاول مرة أخرى","Could not finish, try again")+` (${esc(String(e&&e.message||e)).slice(0,80)})`,"bad"); } }
+  const act=e=>{ const b=e.target.closest("[data-pu]"); if(!b){ if(e.target===box) box.hidden=true; return; } const k=b.dataset.pu;
+    if(k==="on") on(b); if(k==="x") box.hidden=true; if(k==="no"){ store("rm_push_no","1"); paint(); } if(k==="inst"){ box.hidden=true; $("#instBtn").click(); }
+    if(k==="test"){ wait(b); test().catch(()=>dlg(L("لا يوجد اتصال، حاول مرة أخرى","No connection, try again"),"bad")); }
+    if(k==="off"){ wait(b); pushOff().catch(()=>{}).then(()=>{ store("rm_push_no","1"); paint(); box.hidden=true; toast(L("تم إيقاف الإشعارات","Notifications turned off")); }); } };
+  box.addEventListener("click",act); ask.addEventListener("click",act); bell.onclick=()=>dlg();
+  if(can) navigator.serviceWorker.addEventListener("message",e=>{ const h=e.data&&e.data.open; if(h===undefined) return; if(/^#p=./.test(h)) OPENP=decodeURIComponent(h.slice(3)); else if(h) location.hash=h; refresh(); });
+  const clear=()=>{ if(document.visibilityState==="visible"&&navigator.clearAppBadge) navigator.clearAppBadge().catch(()=>{}); if(ROLE) paint(); }; document.addEventListener("visibilitychange",clear); clear();
+  pushSync();
 })();
 </script>
 </body>
