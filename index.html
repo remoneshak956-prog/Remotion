@@ -643,11 +643,11 @@
   .svc-links{display:flex;gap:10px 22px;flex-wrap:wrap;margin-top:18px}.svc-link{font-size:14px;color:var(--cyan)}.svc-link:hover{color:#fff}
   .rv-cta{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:34px;padding:26px 30px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
   .rv-cta p{color:#ccc;font-weight:300}
-  .rv{overflow:hidden;margin-top:34px;-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+  .rv{overflow:hidden;direction:ltr;margin-top:34px;-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
   .rv-track{display:flex;width:max-content;direction:ltr;animation:rvmove var(--rvt,40s) linear infinite}
   .rv:hover .rv-track,.rv:focus .rv-track{animation-play-state:paused}
   .rv .tm{width:min(380px,82vw);flex:none;display:flex;flex-direction:column;gap:18px;margin-right:16px}
-  .tm .who .av{color:#fff}
+  .tm .who .av{color:#fff}.tm .stars{display:block}.tm p{white-space:pre-line;overflow-wrap:anywhere}#rvLive{margin-top:34px}#rvLive[hidden]{display:none}
   @keyframes rvmove{to{transform:translateX(-50%)}}
   @media(prefers-reduced-motion:reduce){.rv{overflow-x:auto}}
 
@@ -1051,8 +1051,8 @@
     <div class="br reveal"><b>MBR Library</b><span data-ar='فيلم فعالية · دبي'>Event film · Dubai</span></div>
     <a class="br br-next reveal" href="#quote"><b data-ar='علامتك التالية'>Your brand next</b><span data-ar='اطلب عرض سعر ←'>Get a quote →</span></a>
   </div>
-  <!-- REVIEWS:START (filled by tools/build.py from tools/reviews.json, real client words only) --><!-- REVIEWS:END -->
-  <div class="rv-cta reveal"><p data-ar='عملت معي من قبل؟ رأيك الصريح يهمني.'>Worked with me before? I'd like your honest feedback.</p><a class="btn btn-ghost" href="/reviews/" data-ar='اكتب رأيك <span class="arrow">←</span>'>Leave a review <span class="arrow">→</span></a></div>
+  <!-- client comments load here from assets/comments.js --><div id="rvLive" hidden></div>
+  <div class="rv-cta reveal"><p data-ar='عملت معي من قبل؟ أخبر الآخرين عن تجربتك.'>Worked with me before? Tell others how it went.</p><a class="btn btn-ghost" href="/reviews/" data-ar='اكتب تعليقك <span class="arrow">←</span>'>Write a comment <span class="arrow">→</span></a></div>
 </section>
 
 <!-- ABOUT -->
@@ -1323,5 +1323,6 @@
   // ===== language: Arabic lives at /ar/ (built by tools/build.py); old ?lang=ar links still work =====
   if(new URLSearchParams(location.search).get('lang')==='ar'&&document.documentElement.lang!=='ar')location.replace('/ar/');
 </script>
+<script src="/assets/comments.js" defer></script>
 </body>
 </html>

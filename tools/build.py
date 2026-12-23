@@ -1,7 +1,7 @@
-"""Builds every generated page from index.html + tools/content.py + tools/reviews.json.
+"""Builds every generated page from index.html + tools/content.py.
+Client comments are live: assets/comments.js talks to the Apps Script in tools/comments-backend.gs.
 Run from the repo root after any change to index.html:  python3 tools/build.py
 
-tools/reviews.json    real client reviews only: [{"name","company","text","lang":"en|ar"}]
 tools/video-meta.json youtube id -> {"date":"YYYY-MM-DD...","seconds":N}   (enables VideoObject markup)
 tools/site.json       {"google_review_url":"https://g.page/r/.../review"}  (once the Google profile is verified)
 """
@@ -19,7 +19,6 @@ def load(p, d):
     return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else d
 META = load('tools/video-meta.json', {})
 CFG = load('tools/site.json', {})
-REVIEWS = load('tools/reviews.json', [])
 
 def write(path, s):
     os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
@@ -74,24 +73,6 @@ def crumbs(items):
         {"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + u} for i, (n, u) in enumerate(items)]}
 
 src = open('index.html', encoding='utf-8').read()
-
-# ---- reviews strip on the home page (right to left; appears only when there are real reviews)
-def strip():
-    if not REVIEWS: return ''
-    def one(r, hide=False):
-        ini = ''.join(w[0] for w in r['name'].split()[:2]).upper()
-        d = 'rtl' if r.get('lang') == 'ar' else 'ltr'
-        return (f'<article class="tm" dir="{d}"{" aria-hidden=true" if hide else ""}><p>{e(r["text"])}</p>'
-                f'<div class="who"><span class="av">{e(ini)}</span><div><b>{e(r["name"])}</b><span>{e(r.get("company",""))}</span></div></div></article>')
-    if len(REVIEWS) < 3:
-        return '<div class="tm-grid" style="margin-top:34px">' + ''.join(one(r) for r in REVIEWS) + '</div>'
-    reps = -(-6 // len(REVIEWS))
-    half = REVIEWS * reps
-    track = ''.join(one(r, i >= len(REVIEWS)) for i, r in enumerate(half + half))
-    return f'<div class="rv" tabindex="0" aria-label="Client reviews"><div class="rv-track" style="--rvt:{len(half)*7}s">{track}</div></div>'
-new = re.sub(r'(<!-- REVIEWS:START[^>]*-->).*?(<!-- REVIEWS:END -->)', lambda m: m.group(1) + strip() + m.group(2), src, flags=re.S)
-if new != src:
-    src = new; write('index.html', src)
 
 soup = BeautifulSoup(src, 'html.parser')
 vids = []
@@ -185,18 +166,25 @@ for s in SERVICES:
 g = CFG.get('google_review_url')
 gbtn = f'<section style="padding:0 0 34px"><a class="btn" href="{e(g)}" target="_blank" rel="noopener">Review on Google · قيّم على جوجل</a></section>' if g else ''
 body = f'''<p class="crumb"><a href="/">Home</a> / Reviews</p>
-<section class="hero-s"><h1>Worked with me? <span class="grad">Tell me how it went</span></h1>
-<p class="lead">Write it in your own words, good or bad. It opens in WhatsApp for you to send, and it is published with your name only if you agree.</p>
-<p class="lead" lang="ar" dir="rtl">اكتب رأيك بكلماتك، إيجابياً كان أو سلبياً. يُفتح في واتساب لترسله بنفسك، ولا يُنشر باسمك إلا بموافقتك.</p></section>
-{gbtn}<section style="padding-top:0"><form id="rv">
-<label>Your name · الاسم<input name="n" required autocomplete="name"></label>
-<label>Company · الشركة<input name="c" autocomplete="organization"></label>
-<label>Project · المشروع<input name="p" required></label>
-<label>Your review · رأيك<textarea name="r" required dir="auto"></textarea></label>
-<label class="chk"><input type="checkbox" name="ok"><span>You may publish this on myremotion.com with my name and company · أوافق على نشره باسمي واسم شركتي</span></label>
-<div class="row" style="margin-top:6px"><button class="btn" type="submit">Send on WhatsApp · أرسل على واتساب</button></div></form></section>
-<script>document.getElementById('rv').addEventListener('submit',function(ev){{ev.preventDefault();var f=new FormData(this),m='REVIEW / رأي عميل\\nName: '+f.get('n')+'\\nCompany: '+(f.get('c')||'-')+'\\nProject: '+f.get('p')+'\\n\\n'+f.get('r')+'\\n\\nPublish with my name: '+(f.get('ok')?'YES':'NO');window.open('https://wa.me/971502528669?text='+encodeURIComponent(m),'_blank','noopener')}});</script>'''
-write('reviews/index.html', shell('en', 'Leave a Review | Remotion Creative Dubai', 'Worked with Remotion Creative? Share your honest feedback about the project.', '/reviews/', body))
+<section class="hero-s"><div class="cm"><div><h1>Worked with me? <span class="grad">Say how it went</span></h1>
+<p class="lead">Write it in your own words. It takes less than a minute and appears here and on the home page with your name.</p>
+<p class="lead" lang="ar" dir="rtl">اكتب رأيك بكلماتك. يستغرق أقل من دقيقة، ويظهر هنا وعلى الصفحة الرئيسية باسمك.</p></div>
+<div><form id="cmForm">
+<fieldset><legend>Rating (optional) · التقييم (اختياري)</legend><div class="rate" dir="ltr">{''.join(f'<input type="radio" name="stars" id="s{n}" value="{n}"><label for="s{n}" aria-label="{n} / 5">★</label>' for n in (5,4,3,2,1))}</div></fieldset>
+<label>Your name · الاسم<input name="name" required minlength="2" maxlength="60" autocomplete="name" dir="auto"></label>
+<label>Company or project (optional) · الشركة أو المشروع (اختياري)<input name="company" maxlength="80" autocomplete="organization" dir="auto"></label>
+<label>Your comment · تعليقك<textarea name="text" required minlength="4" maxlength="900" dir="auto"></textarea></label>
+<label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+<p class="note">Your name and comment will be public. · سيظهر اسمك وتعليقك للجميع.</p>
+<div class="row" style="margin-top:0"><button class="btn" type="submit">Publish · نشر</button></div></form>
+<p class="msg" id="cmMsg" role="status"></p></div></div></section>
+{gbtn}<section id="cmAll" hidden><h2>What clients say <span class="grad" lang="ar">آراء العملاء</span></h2><div class="tm-grid" id="cmList"></div></section>
+<script src="/assets/comments.js" defer></script>'''
+write('reviews/index.html', shell('en', 'Client Reviews | Remotion Creative Dubai', 'Read what clients say about working with Remotion Creative in Dubai, and add your own comment.', '/reviews/', body))
+mbody = '''<section class="hero-s"><h1>إدارة التعليقات</h1><p class="msg" id="mgMsg">جارٍ التحميل…</p>
+<div class="box" id="mgBox" hidden><h3>رابط العملاء</h3><p class="note" style="margin:6px 0 14px">التعليق المكتوب من هذا الرابط يظهر على الموقع فوراً.</p><input id="mgLink" readonly dir="ltr" aria-label="رابط العملاء"><div class="row" style="margin-top:14px"><button class="btn btn-sm" id="mgCopy">نسخ الرابط</button><a class="btn btn-sm btn-ghost" id="mgWa" target="_blank" rel="noopener">إرسال على واتساب</a></div></div>
+<div id="mgList" style="max-width:720px"></div></section><script src="/assets/comments.js" defer></script>'''
+write('reviews/manage/index.html', shell('ar', 'إدارة التعليقات', 'صفحة خاصة', '/reviews/manage/', mbody).replace('<link rel="canonical"', '<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="canonical"', 1))
 urls.append(('/reviews/', None))
 
 # ---- Arabic home page
