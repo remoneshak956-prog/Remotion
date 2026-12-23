@@ -82,3 +82,4 @@ fieldset{border:0}legend{font-size:14px;color:#ccc;margin-bottom:6px}
 .box{border:1px solid var(--line);border-radius:16px;padding:24px;background:var(--surface);margin-bottom:34px}
 @media(max-width:860px){.cm{grid-template-columns:1fr;gap:34px}}
 .cm h1{font-size:clamp(32px,3.8vw,50px)}
+.from{margin-top:24px;font-size:17px;color:#c4c4c8}.from b{font-size:28px;font-weight:600;color:#fff;margin-inline-start:6px}

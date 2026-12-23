@@ -85,13 +85,14 @@ F_STORY=("Do I see the idea before production?","Yes. You receive a full storybo
 F_PRICE=("How is the price set?","By length, number of scenes and formats. Send the details on WhatsApp and you get a quote directly.","كيف يُحدَّد السعر؟","حسب المدة وعدد المشاهد والمقاسات. أرسل التفاصيل على واتساب ويصلك السعر مباشرة.")
 F_AREA=("Which areas do you cover?","I'm based in Dubai and work across the UAE. Remote projects are open to clients anywhere.","ما المناطق التي تغطيها؟","مقري دبي وأعمل في كل الإمارات. والمشاريع عن بُعد متاحة للعملاء في أي مكان.")
 F_FMT=("Which formats do I get?","16:9 for screens and YouTube, 9:16 for Reels, TikTok and Shorts.","ما المقاسات التي أستلمها؟","16:9 للشاشات ويوتيوب، و9:16 لـ Reels و TikTok و Shorts.")
+F_PRICE_ADS=("How much does an ad cost?","Ads start from AED 350. The final price depends on length, number of scenes and formats. Send the details on WhatsApp and you get a quote directly.","كم سعر الإعلان؟","تبدأ الإعلانات من 350 درهماً. يعتمد السعر النهائي على المدة وعدد المشاهد والمقاسات. أرسل التفاصيل على واتساب ويصلك السعر مباشرة.")
 SERVICES = [
- dict(slug='ai-commercials-dubai',cat='ai',
+ dict(slug='ai-commercials-dubai',cat='ai',start={'en':'Ads start from <b>AED 350</b>','ar':'تبدأ الإعلانات من <b>350 درهماً</b>'},
   en=dict(nav='AI Ads',title='AI Ads & Commercials in Dubai | Remotion Creative',h='AI ads and commercials <span class="grad">in Dubai</span>',
    desc='AI-generated ads for brands in Dubai and the UAE: product films, brand spots and vertical reels, storyboarded before production. By Remotion Creative.',
    lead='Product films, brand spots and social cuts generated scene by scene, then edited, scored and graded by hand. You get a commercial without booking a location, a crew or a studio.',
    list=[('Product ads','Your product as the hero, with its real shape, colours and logo.'),('Brand and corporate films','A clear story for companies whose work is hard to film.'),('Vertical reels','9:16 cuts made for Reels, TikTok and Shorts.'),('15, 30 and 60 seconds','One idea, cut to the lengths your campaign needs.')],
-   faq=[F_STORY,F_FMT,F_PRICE,("Can you use my real product?","Yes. Product photos and brand files are the reference for every scene.","هل يمكن استخدام منتجي الحقيقي؟","نعم. صور المنتج وملفات العلامة هي المرجع لكل مشهد.")]),
+   faq=[F_STORY,F_FMT,F_PRICE_ADS,("Can you use my real product?","Yes. Product photos and brand files are the reference for every scene.","هل يمكن استخدام منتجي الحقيقي؟","نعم. صور المنتج وملفات العلامة هي المرجع لكل مشهد.")]),
   ar=dict(nav='إعلانات AI',title='إعلانات بالذكاء الاصطناعي في دبي | Remotion Creative',h='إعلانات بالذكاء الاصطناعي <span class="grad">في دبي</span>',
    desc='إعلانات مولّدة بالذكاء الاصطناعي للعلامات في دبي والإمارات: أفلام منتجات وإعلانات شركات وريلز طولية، مع ستوري بورد قبل الإنتاج.',
    lead='أفلام منتجات وإعلانات علامات ونسخ سوشيال تُولَّد مشهداً بمشهد، ثم يُنفَّذ المونتاج والصوت والتلوين يدوياً. إعلان كامل بلا حجز موقع أو طاقم أو استوديو.',
