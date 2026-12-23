@@ -740,7 +740,7 @@
         <div class="reel-glow"></div>
         <!-- Showreel — YouTube embed (change VIDEO_ID in both places to swap the reel) -->
         <iframe class="reel-yt"
-          src="https://www.youtube.com/embed/lroZvBtVsYw?autoplay=1&mute=1&loop=1&playlist=lroZvBtVsYw&controls=0&playsinline=1&modestbranding=1&rel=0"
+          src="https://www.youtube-nocookie.com/embed/lroZvBtVsYw?autoplay=1&mute=1&loop=1&playlist=lroZvBtVsYw&controls=0&playsinline=1&modestbranding=1&rel=0"
           title="Remotion Showreel" allow="autoplay; encrypted-media" allowfullscreen></iframe>
         <div class="reel-badge"><span class="rec"></span>SHOWREEL</div>
       </div>
@@ -1271,7 +1271,7 @@
   function show(i){
     cur=(i+works.length)%works.length; const w=works[cur],v=w.classList.contains('v');
     cine.classList.toggle('v',v);
-    stage.innerHTML='<iframe src="https://www.youtube.com/embed/'+w.dataset.yt+'?autoplay=1&rel=0&playsinline=1&modestbranding=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="'+w.querySelector('h3').textContent.replace(/"/g,'')+'"></iframe>';
+    stage.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+w.dataset.yt+'?autoplay=1&rel=0&playsinline=1&modestbranding=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="'+w.querySelector('h3').textContent.replace(/"/g,'')+'"></iframe>';
     document.getElementById('cineTag').textContent=w.querySelector('.tag').textContent+' · '+w.closest('.chap').querySelector('.chap-t h3').textContent;
     document.getElementById('cineTitle').textContent=w.querySelector('h3').textContent;
     document.getElementById('cineSub').textContent=w.querySelector('.cap p').textContent;

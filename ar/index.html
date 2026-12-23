@@ -729,7 +729,7 @@
 <div class="reel-frame">
 <div class="reel-glow"></div>
 <!-- Showreel — YouTube embed (change VIDEO_ID in both places to swap the reel) -->
-<iframe allow="autoplay; encrypted-media" allowfullscreen="" class="reel-yt" src="https://www.youtube.com/embed/lroZvBtVsYw?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=lroZvBtVsYw&amp;controls=0&amp;playsinline=1&amp;modestbranding=1&amp;rel=0" title="Remotion Showreel"></iframe>
+<iframe allow="autoplay; encrypted-media" allowfullscreen="" class="reel-yt" src="https://www.youtube-nocookie.com/embed/lroZvBtVsYw?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=lroZvBtVsYw&amp;controls=0&amp;playsinline=1&amp;modestbranding=1&amp;rel=0" title="Remotion Showreel"></iframe>
 <div class="reel-badge"><span class="rec"></span>SHOWREEL</div>
 </div>
 </div>
@@ -1243,7 +1243,7 @@
   function show(i){
     cur=(i+works.length)%works.length; const w=works[cur],v=w.classList.contains('v');
     cine.classList.toggle('v',v);
-    stage.innerHTML='<iframe src="https://www.youtube.com/embed/'+w.dataset.yt+'?autoplay=1&rel=0&playsinline=1&modestbranding=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="'+w.querySelector('h3').textContent.replace(/"/g,'')+'"></iframe>';
+    stage.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+w.dataset.yt+'?autoplay=1&rel=0&playsinline=1&modestbranding=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="'+w.querySelector('h3').textContent.replace(/"/g,'')+'"></iframe>';
     document.getElementById('cineTag').textContent=w.querySelector('.tag').textContent+' · '+w.closest('.chap').querySelector('.chap-t h3').textContent;
     document.getElementById('cineTitle').textContent=w.querySelector('h3').textContent;
     document.getElementById('cineSub').textContent=w.querySelector('.cap p').textContent;

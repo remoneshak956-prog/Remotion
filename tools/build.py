@@ -148,7 +148,7 @@ for v in vids:
     if len(same) < 2: same += [x for x in others if x['v'] != v['v']][:5]
     ask = quote("Hi Remon, I'd like something like: " + v['title'])
     body = f'''<p class="crumb"><a href="/">Home</a> / <a href="/{csl}/">{e(cen)}</a> / {e(v["title"])}</p>
-<section class="hero-s"><div class="watch{' v' if v['v'] else ''}"><div class="player"><iframe src="{embed}?rel=0&amp;playsinline=1" title="{e(v['title'])}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
+<section class="hero-s"><div class="watch{' v' if v['v'] else ''}"><div class="player"><iframe src="https://www.youtube-nocookie.com/embed/{v["id"]}?rel=0&amp;playsinline=1" title="{e(v['title'])}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>
 <div class="info"><p class="kind">{e(v["ken"])}</p><h1>{e(v["title"])}</h1><p class="lead">{e(v["den"])}</p>
 <div class="ar-t" lang="ar" dir="rtl"><b>{e(v["tar"])}</b>{e(v["dar"])}</div>
 <div class="row"><a class="btn" href="{WA}{ask}" target="_blank" rel="noopener">Ask for one like this</a><a class="btn btn-ghost" href="/{csl}/">{e(cen)}</a></div></div></div></section>
