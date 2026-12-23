@@ -5,7 +5,7 @@ Run from the repo root after any change to index.html:  python3 tools/build.py
 tools/video-meta.json youtube id -> {"date":"YYYY-MM-DD...","seconds":N}   (enables VideoObject markup)
 tools/site.json       {"google_review_url":"https://g.page/r/.../review"}  (once the Google profile is verified)
 """
-import os, re, sys, json, html, subprocess, datetime
+import os, re, sys, json, html, hashlib, subprocess, datetime
 from urllib.parse import quote
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bs4 import BeautifulSoup
@@ -20,7 +20,11 @@ def load(p, d):
 META = load('tools/video-meta.json', {})
 CFG = load('tools/site.json', {})
 
+def ver(p):
+    return hashlib.md5(open(p, 'rb').read()).hexdigest()[:8]
 def write(path, s):
+    if path.endswith('.html'):   # versioned assets, so a deploy is never hidden by the CDN or browser cache
+        s = re.sub(r'/assets/(pages\.css|comments\.js)(\?v=\w+)?"', lambda m: f'/assets/{m.group(1)}?v={ver("assets/" + m.group(1))}"', s)
     os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
     open(path, 'w', encoding='utf-8').write(s)
 
@@ -72,6 +76,8 @@ def crumbs(items):
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + u} for i, (n, u) in enumerate(items)]}
 
+src = open('index.html', encoding='utf-8').read()
+write('index.html', src)
 src = open('index.html', encoding='utf-8').read()
 
 soup = BeautifulSoup(src, 'html.parser')
