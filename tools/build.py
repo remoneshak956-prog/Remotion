@@ -173,15 +173,14 @@ g = CFG.get('google_review_url')
 gbtn = f'<section style="padding:0 0 34px"><a class="btn" href="{e(g)}" target="_blank" rel="noopener">Review on Google · قيّم على جوجل</a></section>' if g else ''
 body = f'''<p class="crumb"><a href="/">Home</a> / Reviews</p>
 <section class="hero-s"><div class="cm"><div><h1>Worked with me? <span class="grad">Say how it went</span></h1>
-<p class="lead">Write it in your own words. It takes less than a minute and appears here and on the home page with your name.</p>
-<p class="lead" lang="ar" dir="rtl">اكتب رأيك بكلماتك. يستغرق أقل من دقيقة، ويظهر هنا وعلى الصفحة الرئيسية باسمك.</p></div>
+<p class="lead">Write it in your own words. It takes less than a minute and appears here and on the home page.</p>
+<p class="lead" lang="ar" dir="rtl">اكتب رأيك بكلماتك. يستغرق أقل من دقيقة، ويظهر هنا وعلى الصفحة الرئيسية.</p></div>
 <div><form id="cmForm">
 <fieldset><legend>Rating (optional) · التقييم (اختياري)</legend><div class="rate" dir="ltr">{''.join(f'<input type="radio" name="stars" id="s{n}" value="{n}"><label for="s{n}" aria-label="{n} / 5">★</label>' for n in (5,4,3,2,1))}</div></fieldset>
-<label>Your name · الاسم<input name="name" required minlength="2" maxlength="60" autocomplete="name" dir="auto"></label>
-<label>Company or project (optional) · الشركة أو المشروع (اختياري)<input name="company" maxlength="80" autocomplete="organization" dir="auto"></label>
 <label>Your comment · تعليقك<textarea name="text" required minlength="4" maxlength="900" dir="auto"></textarea></label>
+<label>Your name (optional) · الاسم (اختياري)<input name="name" maxlength="60" autocomplete="name" dir="auto"></label>
 <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-<p class="note">Your name and comment will be public. · سيظهر اسمك وتعليقك للجميع.</p>
+<p class="note">Your comment will be public. Without a name it shows as Unknown. · سيظهر تعليقك للجميع، وبدون اسم يظهر Unknown.</p>
 <div class="row" style="margin-top:0"><button class="btn" type="submit">Publish · نشر</button></div></form>
 <p class="msg" id="cmMsg" role="status"></p></div></div></section>
 {gbtn}<section id="cmAll" hidden><h2>What clients say <span class="grad" lang="ar">آراء العملاء</span></h2><div class="tm-grid" id="cmList"></div></section>

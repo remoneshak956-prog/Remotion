@@ -12,7 +12,7 @@
     var a=el('article','tm');if(copy)a.setAttribute('aria-hidden','true');
     if(c.stars)a.appendChild(stars(c.stars));
     var p=el('p',0,c.text);p.dir='auto';a.appendChild(p);
-    var w=el('div','who'),ini=c.name.split(/\s+/).slice(0,2).map(function(x){return Array.from(x)[0]||''}).join('');
+    var w=el('div','who'),ini=c.name==='Unknown'?'?':c.name.split(/\s+/).slice(0,2).map(function(x){return Array.from(x)[0]||''}).join('');
     w.appendChild(el('span','av',ini.toUpperCase()));var d=el('div');d.appendChild(el('b',0,c.name));if(c.company)d.appendChild(el('span',0,c.company));
     w.appendChild(d);a.appendChild(w);return a}
 
@@ -37,7 +37,7 @@
     paint(cached());get().then(paint).catch(function(){});
     var msg=$('#cmMsg'),btn=form.querySelector('button[type=submit]');
     form.addEventListener('submit',function(ev){ev.preventDefault();
-      var f=new FormData(form),b={action:'add',invite:inv||'',name:f.get('name'),company:f.get('company'),text:f.get('text'),stars:f.get('stars')||0,website:f.get('website')};
+      var f=new FormData(form),b={action:'add',invite:inv||'',name:(f.get('name')||'').trim().length>1?f.get('name'):'Unknown',text:f.get('text'),stars:f.get('stars')||0,website:f.get('website')};
       btn.disabled=true;msg.className='msg';msg.textContent='Sending… · جارٍ الإرسال…';
       post(b).then(function(r){
         if(!r.ok)throw r.error;
@@ -45,7 +45,7 @@
         msg.textContent=r.live?'Thank you! Your comment is now on the site. · شكراً لك! تعليقك ظهر الآن على الموقع.':'Thank you! Your comment was received and will appear after a quick check. · شكراً لك! وصل تعليقك وسيظهر بعد مراجعة سريعة.';
         get().then(paint).catch(function(){});
       }).catch(function(e){btn.disabled=false;msg.className='msg bad';
-        msg.textContent=e==='missing'?'Please write your name and a comment. · اكتب اسمك وتعليقك من فضلك.':'It did not send. Check your connection and press Publish again. · لم يتم الإرسال. تأكد من الاتصال ثم اضغط نشر مرة أخرى.'})})}
+        msg.textContent=e==='missing'?'Please write a comment first. · اكتب تعليقك أولاً من فضلك.':'It did not send. Check your connection and press Publish again. · لم يتم الإرسال. تأكد من الاتصال ثم اضغط نشر مرة أخرى.'})})}
 
   /* /reviews/manage/ : show, hide or delete */
   var man=$('#mgList');
@@ -60,7 +60,7 @@
         b.appendChild(t);b.appendChild(d);w.appendChild(b);man.appendChild(w)})};
     var act=function(b){b.key=k;return post(b).then(function(r){if(!r.ok)throw r.error;if(r.invite){
         var u=location.origin+'/reviews/#i='+r.invite;$('#mgLink').value=u;$('#mgBox').hidden=false;
-        $('#mgWa').href='https://wa.me/?text='+encodeURIComponent('أهلاً 👋\nيهمني رأيك في الشغل معايا. اكتبه هنا في أقل من دقيقة، وهيظهر على موقعي باسمك:\n'+u)}
+        $('#mgWa').href='https://wa.me/?text='+encodeURIComponent('أهلاً 👋\nيهمني رأيك في الشغل معايا. اكتبه هنا في أقل من دقيقة، وهيظهر على موقعي. الاسم اختياري:\n'+u)}
         draw(r.items)}).catch(function(e){st.textContent=e==='key'?'رابط الإدارة غير صحيح. افتحه كاملاً كما أُرسل لك.':'تعذّر الاتصال. حدّث الصفحة وحاول مرة أخرى.'})};
     if(!k)st.textContent='افتح هذه الصفحة من رابط الإدارة الخاص بك.';
     else act({action:'all'}).then(function(){if(!$('#mgBox').hidden){mem('rm-admin',k);history.replaceState(null,'',location.pathname)}});
