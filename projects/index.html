@@ -445,8 +445,6 @@ html[dir=rtl] .cb-t{direction:rtl}
 .st-bars .m{font-size:10.5px;color:var(--dim);font-family:Poppins}.st-bars .t{font-size:10px;color:var(--muted);font-family:Poppins}
 .st-tbl td,.st-tbl th{font-size:12.5px}.st-tbl .num{font-family:Poppins}
 .st-note{font-size:11.5px;color:var(--dim);margin-top:8px}
-.df-box{gap:6px}.df-on{display:flex!important;align-items:center;gap:8px;cursor:pointer;color:var(--text)!important}.df-on input{width:auto!important}
-#dfBox[hidden]{display:none!important}
 
 /* quotations */
 .q-st{display:inline-block;font-size:11px;padding:2px 10px;border-radius:99px;background:var(--line);color:var(--muted)}
@@ -1178,7 +1176,6 @@ select.qs{background:var(--surface2);border:1px solid var(--line2);color:var(--t
       </div>
       <div class="fld full money-only" id="feeBox" hidden><label>مستحقات الفريق في المشروع <span class="en">Team fee — يُرسل له في رسالة واتساب ويُسجَّل في المستحقات</span></label><div id="feeRows"></div></div>
       <div class="fld full"><label>مكان الملفات <span class="en">Files / Drive link</span></label><input name="data" dir="ltr" placeholder="https://drive.google.com/…  أو  D:\Projects\Client\…"></div>
-      <div class="fld full money-only df-box" id="dfBox" hidden><label class="df-on"><input type="checkbox" id="dfOn"> 📁 <span id="dfLbl"></span></label><input id="dfName" autocomplete="off"><div class="t-sub" id="dfHint"></div></div>
       <div class="fld full"><label>تفاصيل المشروع <span class="en">Brief & notes</span></label>
         <div class="bf-tools" id="bfTools">
           <button type="button" class="bf-t main" data-bf="tpl">📋 قالب بريف جاهز</button>
@@ -1544,7 +1541,7 @@ function openModal(p){
   if(p&&p.updatedAt){const t=new Date(p.updatedAt).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
     $("#updated").textContent=`آخر تعديل: ${t}`;
     if(p.updatedBy) $("#updated").textContent=`آخر تعديل: ${t} — ${p.updatedBy}`;}
-  renderDlv(p); renderDf(p); renderCollab(p);
+  renderDlv(p); renderCollab(p);
   $("#ov").classList.add("show"); if(ROLE!=="member") setTimeout(()=>F.client.focus(),50);
 }
 // --- delivery link: the team drops the final file link, the owner sends it to the client
@@ -1602,11 +1599,9 @@ F.addEventListener("submit",async e=>{
   if(ROLE==="owner"&&editing){ const sm=(a,b)=>String(a||"").trim().toLowerCase()===String(b||"").trim().toLowerCase();
     const was=editing.client, cl=!sm(was,rec.client)&&CLIENTS.find(x=>sm(x.name,was));
     if(cl&&!items.some(x=>x.id!==id&&sm(x.client,was))){ const nc={...cl,name:rec.client}; ops.push(["client_save",{client:nc},()=>upsert(CLIENTS,nc)]); } }
-  if(ROLE==="owner"&&!rec.data&&!$("#dfBox").hidden&&$("#dfOn").checked&&$("#dfName").value.trim()){ const nm=$("#dfName").value.trim();
-    ops.push(["mkfolder",{id,name:nm},()=>{}]); setTimeout(()=>toast(L("جارٍ إنشاء مجلد درايف…","Creating Drive folder…")),900); }
   closeModal();
   if(ops.length){ upsert(items,rec); ops.forEach(o=>o[2]()); renderAll(); toast("تم الحفظ ✓");
-    (async()=>{ try{ await api("save",{item:rec}); for(const o of ops){ const r=await api(o[0],o[1]); if(o[0]==="mkfolder"&&r&&r.folder) toast(L("تم إنشاء مجلد درايف ✓","Drive folder created ✓")); } }catch(e){ if(!/PIN|FORBIDDEN/.test(String(e&&e.message))) toast(/Drive|Exception|access|permission/i.test(String(e&&e.message))?L("تعذّر إنشاء مجلد درايف","Couldn't create the Drive folder"):"فشل الحفظ — حاول مرة أخرى"); refresh(); } })(); }
+    (async()=>{ try{ await api("save",{item:rec}); for(const o of ops) await api(o[0],o[1]); }catch(e){ if(!/PIN|FORBIDDEN/.test(String(e&&e.message))) toast("فشل الحفظ — حاول مرة أخرى"); refresh(); } })(); }
   else quick("save",{item:rec},()=>{upsert(items,rec)});
   const fresh=splitN(rec.assignee).filter(n=>!before.includes(n));
   if(fresh.length) showWA({...rec,_fees:ROLE==="owner"?JSON.parse(JSON.stringify(FEES)):null},fresh,isNew);
@@ -1982,24 +1977,6 @@ function renderStats(){ const box=$("#stBox"); if(!box||ROLE!=="owner") return;
   box.querySelectorAll("[data-calp2]").forEach(r=>r.onclick=()=>{ const p=items.find(x=>x.id===r.dataset.calp2); if(p) openModal(p); }); }
 
 
-// ===== Drive folder per project =====
-let DF_EDITED=false;
-function dfDefault(){ return (F.elements.title.value.trim()||picked.join(" + ")||"Project"); }
-function renderDf(p){ const box=$("#dfBox"); if(!box) return;
-  const has=!!F.elements.data.value.trim(); box.hidden=ROLE!=="owner"||has;
-  if(box.hidden) return;
-  let on=true; try{ on=localStorage.getItem("rm_dfon")!=="0"; }catch{}
-  $("#dfOn").checked=on; DF_EDITED=false; $("#dfName").value=dfDefault();
-  $("#dfLbl").textContent=L("أنشئ مجلدًا على درايف عند الحفظ","Create a Drive folder on save");
-  $("#dfName").placeholder=L("اسم المجلد","Folder name");
-  const cl=F.elements.client.value.trim();
-  $("#dfHint").textContent=L(`سيُنشأ داخل: Remotion / ${cl||"اسم العميل"} / ${$("#dfName").value}`,`Will be created in: Remotion / ${cl||"Client"} / ${$("#dfName").value}`); }
-function dfHint(){ const box=$("#dfBox"); if(!box||box.hidden) return; if(!DF_EDITED) $("#dfName").value=dfDefault(); const cl=F.elements.client.value.trim();
-  $("#dfHint").textContent=L(`سيُنشأ داخل: Remotion / ${cl||"اسم العميل"} / ${$("#dfName").value}`,`Will be created in: Remotion / ${cl||"Client"} / ${$("#dfName").value}`); }
-$("#dfName")&&$("#dfName").addEventListener("input",()=>{ DF_EDITED=true; dfHint(); });
-$("#dfOn")&&$("#dfOn").addEventListener("change",e=>{ try{ localStorage.setItem("rm_dfon",e.target.checked?"1":"0"); }catch{} });
-["client","title","data"].forEach(n=>F.elements[n]&&F.elements[n].addEventListener("input",()=>{ if(n==="data"){ $("#dfBox").hidden=ROLE!=="owner"||!!F.elements.data.value.trim(); } dfHint(); }));
-document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest("#picker")) setTimeout(dfHint,0); });
 
 // ===== Quotations & contracts =====
 let QUOTES=[], QED=null, QVIEW="quote";
@@ -2121,7 +2098,7 @@ function renderQEditor(){ const ed=$("#qEd"); if(!ed||!QED) return; const q=QED;
     F.elements.total.value=pc===q.cur?t.total:Math.round(qBaseTot(q)*fxRate(qBase(q),pc)); F.elements.cur.value=pc;
     F.elements.qty.value=q.items.reduce((s,i)=>s+(/فيديو|video|reel|ريل/i.test(i.d)?(+i.qty||0):0),0)||"";
     F.elements.details.value=[`${L("عرض السعر","Quotation")} ${q.no}`,...q.items.filter(i=>i.d).map(i=>`• ${i.d} × ${QF(i.qty)}`)].join("\n");
-    picked=[...new Set(q.items.map(i=>i.d).filter(d=>SERVICES.includes(d)))]; renderPicker(); renderDf(null);
+    picked=[...new Set(q.items.map(i=>i.d).filter(d=>SERVICES.includes(d)))]; renderPicker();
     if(q.status!=="ok"){ q.status="ok"; q.updatedAt=Date.now(); const c=JSON.parse(JSON.stringify(q)); quick("q_save",{quote:c},()=>{ upsert(QUOTES,c); }); } };
 }
 
