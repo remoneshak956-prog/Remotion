@@ -4,7 +4,7 @@
   var $=function(s){return document.querySelector(s)};
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
   function mem(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
-  function get(){return fetch(API,{credentials:'omit'}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw 0;mem('rm-comments',JSON.stringify(j.items));return j.items})}
+  function get(){var first=window.rmSite;window.rmSite=null;return (first||Promise.resolve(null)).then(function(j){return j||fetch(API,{credentials:'omit'}).then(function(r){return r.json()})}).then(function(j){if(!j.ok)throw 0;mem('rm-comments',JSON.stringify(j.items));return j.items})}
   function post(b){return fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(function(r){return r.json()})}
   function cached(){try{return JSON.parse(mem('rm-comments')||'[]')||[]}catch(e){return[]}}
   function stars(n){var s=el('span','stars','★★★★★'.slice(0,n));s.setAttribute('role','img');s.setAttribute('aria-label',n+' / 5');return s}
@@ -54,8 +54,13 @@
     if(en){D.lang='en';D.dir='ltr';document.querySelectorAll('[data-en]').forEach(function(x){x.textContent=x.dataset.en})}
     if(window.self!==window.top){D.classList.add('emb');try{var fr=window.frameElement;if(fr&&window.ResizeObserver)new ResizeObserver(function(){fr.style.height=Math.ceil(document.body.getBoundingClientRect().height)+4+'px'}).observe(document.body)}catch(e){}}
     var k=(location.hash.match(/k=([\w-]+)/)||[])[1]||mem('rm-admin')||'',st=$('#mgMsg'),kf=$('#mgKey');
+    var lm=$('#lkMsg'),looks=document.querySelectorAll('.look');
+    var look=function(t){looks.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.look===t)});mem('rm-site',JSON.stringify({theme:t,at:Date.now()}))};
+    looks.forEach(function(b){b.onclick=function(){var t=b.dataset.look;looks.forEach(function(x){x.disabled=true});lm.className='msg';lm.textContent=L('جارٍ التغيير…','Changing…');
+      post({action:'theme',theme:t,key:k}).then(function(r){if(!r.ok||!r.settings)throw 0;look(r.settings.theme);lm.className='msg ok';lm.textContent=t==='light'?L('تم. الموقع فاتح الآن لكل الزوار.','Done. Every visitor now sees the light site.'):L('تم. الموقع داكن الآن لكل الزوار.','Done. Every visitor now sees the dark site.')})
+      .catch(function(){lm.className='msg bad';lm.textContent=L('لم يتم التغيير. حاول مرة أخرى.','It did not change. Try again.')}).then(function(){looks.forEach(function(x){x.disabled=false})})}});
     var ask=function(m){st.textContent=m;kf.hidden=false};
-    var draw=function(items){man.textContent='';st.textContent=items.length?L('عدد التعليقات: ','Comments: ')+items.length:L('لا توجد تعليقات بعد.','No comments yet.');
+    var draw=function(items){man.textContent='';st.textContent='';$('#mgCount').textContent=items.length?L('العدد: ','Total: ')+items.length:L('لا توجد تعليقات بعد.','No comments yet.');
       items.forEach(function(c){var w=el('div','mg'+(c.s?'':' off'));w.appendChild(card({name:c.n,company:c.c,text:c.x,stars:c.r}));
         var b=el('div','row'),t=el('button','btn btn-sm'+(c.s?' btn-ghost':''),c.s?L('إخفاء','Hide'):L('إظهار على الموقع','Show on the site')),d=el('button','btn btn-sm btn-ghost',L('حذف','Delete'));
         b.appendChild(el('span','state',(c.s?L('ظاهر','Live'):L('مخفي','Hidden'))+' · '+new Date(c.t).toLocaleDateString('en-GB')));
@@ -63,7 +68,7 @@
         d.onclick=function(){if(!d.dataset.sure){d.dataset.sure=1;d.textContent=L('متأكد؟ اضغط للحذف النهائي','Sure? Tap to delete for good');return}d.disabled=true;act({action:'remove',id:c.id})};
         b.appendChild(t);b.appendChild(d);w.appendChild(b);man.appendChild(w)})};
     var act=function(b){b.key=k;return post(b).then(function(r){if(!r.ok)throw r.error;if(r.invite){
-        var u=location.origin+'/reviews/#i='+r.invite;$('#mgLink').value=u;$('#mgBox').hidden=false;kf.hidden=true;mem('rm-admin',k);
+        var u=location.origin+'/reviews/#i='+r.invite;$('#mgLink').value=u;$('#mgBox').hidden=false;kf.hidden=true;mem('rm-admin',k);$('#mgLook').hidden=false;look(r.settings&&r.settings.theme||'dark');
         $('#mgWa').href='https://wa.me/?text='+encodeURIComponent('أهلاً 👋\nيهمني رأيك في الشغل معايا. اكتبه هنا في أقل من دقيقة، وهيظهر على موقعي. الاسم اختياري:\n'+u)}
         draw(r.items)}).catch(function(e){e==='key'?ask(L('الرابط غير صحيح. الصقه كاملاً.','That link is not right. Paste the whole link.')):st.textContent=L('تعذّر الاتصال. حدّث الصفحة وحاول مرة أخرى.','Could not connect. Refresh and try again.')})};
     kf.addEventListener('submit',function(ev){ev.preventDefault();var v=kf.elements.k.value.trim();k=(v.match(/k=([\w-]+)/)||[])[1]||v;st.textContent=L('جارٍ الفتح…','Opening…');act({action:'all'})});

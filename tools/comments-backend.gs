@@ -13,10 +13,11 @@ function all_() {
 function public_() {
   return all_().filter(function (c) { return c.s === 1; }).map(function (c) { return { name: c.n, company: c.c, text: c.x, stars: c.r, t: c.t }; });
 }
+function settings_() { return { theme: store_().getProperty('THEME') === 'light' ? 'light' : 'dark' }; }
 function doGet() {
   var cache = CacheService.getScriptCache(), hit = cache.get('list');
   if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON);
-  var s = JSON.stringify({ ok: true, items: public_() });
+  var s = JSON.stringify({ ok: true, items: public_(), settings: settings_() });
   if (s.length < 90000) cache.put('list', s, 300);
   return ContentService.createTextOutput(s).setMimeType(ContentService.MimeType.JSON);
 }
@@ -42,7 +43,8 @@ function doPost(e) {
   }
   var adm = P.getProperty('ADMIN');
   if (!adm || b.key !== adm) { Utilities.sleep(700); return out_({ ok: false, error: 'key' }); }
-  if (b.action === 'all') return out_({ ok: true, items: all_(), invite: P.getProperty('INVITE') });
+  if (b.action === 'all') return out_({ ok: true, items: all_(), invite: P.getProperty('INVITE'), settings: settings_() });
+  if (b.action === 'theme') { P.setProperty('THEME', b.theme === 'light' ? 'light' : 'dark'); cache.remove('list'); return out_({ ok: true, settings: settings_() }); }
   if (b.action === 'set' || b.action === 'remove') {
     var k = 'c:' + clean_(b.id, 30), v = P.getProperty(k); if (!v) return out_({ ok: false, error: 'not found' });
     if (b.action === 'remove') P.deleteProperty(k); else { var o = JSON.parse(v); o.s = b.show ? 1 : 0; P.setProperty(k, JSON.stringify(o)); }

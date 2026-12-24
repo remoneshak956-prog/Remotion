@@ -3,7 +3,7 @@ Client comments are live: assets/comments.js talks to the Apps Script in tools/c
 Run from the repo root after any change to index.html:  python3 tools/build.py
 
 tools/video-meta.json youtube id -> {"date":"YYYY-MM-DD...","seconds":N}   (enables VideoObject markup)
-tools/site.json       {"google_review_url":"https://g.page/r/.../review"}  (once the Google profile is verified)
+tools/site.json       {"theme":"dark|light" (first-visit default; the dashboard can change it live), "google_review_url":"https://g.page/r/.../review"}  (once the Google profile is verified)
 """
 import os, re, sys, json, html, hashlib, subprocess, datetime
 from urllib.parse import quote
@@ -24,10 +24,11 @@ def ver(p):
     return hashlib.md5(open(p, 'rb').read()).hexdigest()[:8]
 def write(path, s):
     if path.endswith('.html'):   # versioned assets, so a deploy is never hidden by the CDN or browser cache
-        s = re.sub(r'/assets/(pages\.css|comments\.js)(\?v=\w+)?"', lambda m: f'/assets/{m.group(1)}?v={ver("assets/" + m.group(1))}"', s)
+        s = re.sub(r'/assets/(pages\.css|light\.css|comments\.js)(\?v=\w+)?"', lambda m: f'/assets/{m.group(1)}?v={ver("assets/" + m.group(1))}"', s)
     os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
     open(path, 'w', encoding='utf-8').write(s)
 
+THEME = '<!--theme--><script>' + open('tools/theme-head.js', encoding='utf-8').read().strip().replace('DEFAULT_THEME', CFG.get('theme', 'dark')) + '</script><link rel="stylesheet" href="/assets/light.css"><!--/theme-->'
 FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">'
 WA = 'https://wa.me/971502528669?text='
 T = {
@@ -61,7 +62,7 @@ def shell(lang, title, desc, path, body, alt=None, ld=None, img=None):
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{SITE}{path}">{alts}<link rel="icon" href="/projects/app/favicon-48.png"><link rel="manifest" href="/manifest.json"><link rel="apple-touch-icon" href="/assets/app/site-apple-180.png"><meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Portfolio"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Remotion Creative"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{SITE}{path}"><meta property="og:image" content="{img}"><meta name="twitter:card" content="summary_large_image">
-{FONTS}<link rel="stylesheet" href="/assets/pages.css">{lds}</head>
+{FONTS}<link rel="stylesheet" href="/assets/pages.css">{THEME}{lds}</head>
 <body>
 <header class="top wrap"><a class="logo" href="{base}"><img src="/remotion-logo.png" alt="Remotion Creative"></a>
 <div class="links">{nav()}</div>
@@ -77,6 +78,7 @@ def crumbs(items):
         {"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + u} for i, (n, u) in enumerate(items)]}
 
 src = open('index.html', encoding='utf-8').read()
+src = re.sub(r'<!--theme-->.*?<!--/theme-->', lambda m: THEME, src, flags=re.S)
 write('index.html', src)
 src = open('index.html', encoding='utf-8').read()
 
@@ -187,11 +189,16 @@ body = f'''<p class="crumb"><a href="/">Home</a> / Reviews</p>
 {gbtn}<section id="cmAll" hidden><h2>What clients say <span class="grad" lang="ar">آراء العملاء</span></h2><div class="tm-grid" id="cmList"></div></section>
 <script src="/assets/comments.js" defer></script>'''
 write('reviews/index.html', shell('en', 'Client Reviews | Remotion Creative Dubai', 'Read what clients say about working with Remotion Creative in Dubai, and add your own comment.', '/reviews/', body))
-mbody = '''<section class="hero-s mgp"><h1 data-en="Website comments">تعليقات الموقع</h1><p class="msg" id="mgMsg">…</p>
+mbody = '''<section class="hero-s mgp"><h1 data-en="Website">الموقع</h1><p class="msg" id="mgMsg">…</p>
 <form class="box" id="mgKey" hidden><label><span data-en="Paste your manage link here once. This device will remember it.">الصق رابط الإدارة هنا مرة واحدة، وسيتذكره هذا الجهاز.</span><input name="k" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" required></label><div class="row" style="margin-top:0"><button class="btn btn-sm" data-en="Open">فتح</button></div></form>
+<div id="mgLook" hidden><h2 data-en="Brightness">الإضاءة</h2><p class="note" data-en="Your choice is what every visitor sees. Visitors have no switch.">اختيارك هو ما يراه كل الزوار، ولا يوجد زر تبديل عندهم.</p>
+<div class="looks" role="group"><button type="button" class="look" data-look="dark"><span class="sw sw-d"><i></i><i></i><i></i></span><b data-en="Dark">داكن</b></button><button type="button" class="look" data-look="light"><span class="sw sw-l"><i></i><i></i><i></i></span><b data-en="Light">فاتح</b></button></div>
+<p class="msg" id="lkMsg" role="status"></p><p class="note"><span data-en="See it first without changing the site:">شاهده أولاً بدون تغيير الموقع:</span> <a href="/?theme=light" target="_blank" data-en="light">الفاتح</a> · <a href="/?theme=dark" target="_blank" data-en="dark">الداكن</a></p>
+<h2 style="margin-top:44px" data-en="Comments">التعليقات</h2></div>
+<p class="note" id="mgCount"></p>
 <div class="box" id="mgBox" hidden><h3 data-en="Client link">رابط العملاء</h3><p class="note" style="margin:6px 0 14px" data-en="Comments written from this link appear on the site right away.">التعليق المكتوب من هذا الرابط يظهر على الموقع فوراً.</p><input id="mgLink" readonly dir="ltr" aria-label="Client link"><div class="row" style="margin-top:14px"><button class="btn btn-sm" id="mgCopy" data-en="Copy link">نسخ الرابط</button><a class="btn btn-sm btn-ghost" id="mgWa" target="_blank" rel="noopener" data-en="Send on WhatsApp">إرسال على واتساب</a></div></div>
 <div id="mgList" style="max-width:720px"></div></section><script src="/assets/comments.js" defer></script>'''
-write('reviews/manage/index.html', shell('ar', 'إدارة التعليقات', 'صفحة خاصة', '/reviews/manage/', mbody).replace('<link rel="canonical"', '<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="canonical"', 1))
+write('reviews/manage/index.html', shell('ar', 'إدارة الموقع', 'صفحة خاصة', '/reviews/manage/', mbody).replace(THEME, '').replace('<link rel="canonical"', '<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="canonical"', 1))
 urls.append(('/reviews/', None))
 
 # ---- Arabic home page
