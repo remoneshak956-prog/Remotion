@@ -19,10 +19,11 @@
 <body>
 <div id="portal"></div>
 <noscript><p style="color:#fff;text-align:center;padding:30vh 20px;font-family:sans-serif">Please turn on JavaScript to see your projects.</p></noscript>
-<script src="/projects/portal.js?v=4"></script>
+<script src="/projects/portal.js?v=5"></script>
 <script>
+addEventListener("hashchange",function(){location.reload()});
 RmPortal.start({
-  token:new URLSearchParams(location.search).get("c")||"", root:document.getElementById("portal"), LANG:LANG,
+  token:location.hash.slice(1).replace(/[^\w-]/g,"")||new URLSearchParams(location.search).get("c")||"", root:document.getElementById("portal"), LANG:LANG,
   API:"https://script.google.com/macros/s/AKfycbyzxQCqbSbSgjYGAIB3fTqUBvHbWxZ57qNFPkbI8qLP-8M6_kcasjJjkkYVHc8pTKlsHA/exec",
   L:function(ar,en){return LANG==="en"?en:ar}, setLang:function(l){try{localStorage.setItem("rm_lang",l)}catch(e){}location.reload()},
   isDone:function(p){return p.stage==="done"},

@@ -129,11 +129,12 @@ const start = o => {
   /* ---------- pictures ---------- */
   const memo = {}, bin = b => { const s = atob(b), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; };
   const jobs = []; let busy = 0; const turn = fn => new Promise((res, rej) => { jobs.push(() => fn().then(res, rej).finally(() => { busy--; pump(); })); pump(); }), pump = () => { while (busy < 3 && jobs.length) { busy++; jobs.shift()(); } };
+  let ask = []; const poster = i => new Promise((res, rej) => { ask.push({ i, res, rej }); if (ask.length === 1) setTimeout(() => { const all = ask; ask = []; for (let k = 0; k < all.length; k += 6) { const q = all.slice(k, k + 6); turn(() => api({ action: "portal_posters", vids: q.map(x => x.i) })).then(r => q.forEach((x, j) => r.posters[j] ? x.res(r.posters[j]) : x.rej(new Error("NONE"))), e => q.forEach(x => x.rej(e))); } }, 40); });
   function saved(f, kind) {   // our own cover (p) or moving preview (c)
     const key = "/projects/_pv/" + f.i + "/" + kind + "/" + f.at;
     return memo[key] || (memo[key] = (async () => {
       let c = null; try { c = await caches.open("rm-portal-1"); const h = await c.match(key); if (h) return URL.createObjectURL(await h.blob()); } catch (e) {}
-      const r = await turn(() => api({ action: "portal_clip", vid: f.i, kind })), b = new Blob([bin(r.b64)], { type: r.mime });
+      const r = kind === "p" ? { b64: await poster(f.i), mime: "image/jpeg" } : await turn(() => api({ action: "portal_clip", vid: f.i, kind })), b = new Blob([bin(r.b64)], { type: r.mime });
       if (c) c.put(key, new Response(b, { headers: { "Content-Type": r.mime } })).catch(() => {});
       return URL.createObjectURL(b);
     })().catch(e => { delete memo[key]; throw e; }));
@@ -142,7 +143,7 @@ const start = o => {
     i.onerror = () => { clearTimeout(t); res(null); };
     i.onload = () => { clearTimeout(t); let l = 90, c = [14, 100, 190]; try { const k = document.createElement("canvas"); k.width = k.height = 24; const x = k.getContext("2d", { willReadFrequently: true }); x.drawImage(i, 0, 0, 24, 24); const d = x.getImageData(0, 0, 24, 24).data; let s = 0, w = 1e-6, R = 0, G = 0, B = 0; for (let q = 0; q < d.length; q += 4) { const y = d[q] * .3 + d[q + 1] * .59 + d[q + 2] * .11, z = (Math.max(d[q], d[q + 1], d[q + 2]) - Math.min(d[q], d[q + 1], d[q + 2])) * y + 1; s += y; w += z; R += d[q] * z; G += d[q + 1] * z; B += d[q + 2] * z; } l = s / 576; c = [R / w, G / w, B / w].map(v => Math.round(Math.min(255, v * 1.15 + 14))); } catch (e) {} res({ src, w: i.naturalWidth, h: i.naturalHeight, l, c }); }; i.src = src; });
   async function pic(f) {   // decides what the film shows: our cover, Drive's frame if it is not nearly black, or a drawn title card
-    if (f.look) return f.look;
+    if (f.look && !f.late) return f.look;
     const drive = "https://lh3.googleusercontent.com/d/" + f.i; let v = null;
     if (f.p) try { v = await look(await saved(f, "p")); } catch (e) {}
     if (!v) { v = await look(drive + "=w1280"); if (v) { f.w = f.w || v.w; f.h = f.h || v.h; v.small = drive + "=w160"; } }
@@ -195,7 +196,7 @@ const start = o => {
     return `<div class="cn-t${(f.r || .56) > 1.1 ? " w" : ""}" style="--r:${(f.r || .5625).toFixed(4)};--c:${f.col || "14,110,220"}"><${A} class="cn-f" aria-label="${esc((f.link ? L("افتح", "Open") : L("شاهد", "Watch")) + " " + f.title)}"><div class="cn-pic">${face(f)}</div>${f.link ? "" : GO}${fresh ? `<span class="cn-new">${L("جديد", "New")}</span>` : p.stage === "review" ? `<span class="cn-new">${L("بانتظار ملاحظاتك", "Your notes")}</span>` : ""}${f.d ? `<span class="cn-tag">${mmss(f.d)}</span>` : ""}</${f.link ? "a" : "button"}>
       <div class="cn-cap"><div><b><bdi>${esc(f.title)}</bdi></b><span><bdi>${esc(f.proj)}</bdi></span>${p.deliveredAt ? `<span>${day(p.deliveredAt)}</span>` : ""}</div>${f.link || f.x ? "" : `<a class="cn-dn" href="${down(f)}" target="_blank" rel="noopener" title="${L("تحميل", "Download")}" aria-label="${esc(L("تحميل", "Download") + " " + f.title)}">${I.down}</a>`}</div></div>`; };
   const GO = `<svg class="cn-go" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45"/><g transform="translate(27 26) scale(2)" color="#fff">${P}</g></svg>`, down = f => "https://drive.google.com/uc?export=download&id=" + encodeURIComponent(f.i);
-  const wide = {};
+  const wide = {}; let ensure = async () => {};
   function films(loading) {
     const its = (D.items || []).slice().sort(byNew), one = [], sets = []; its.forEach(p => { if (p.films && p.films.length > 4) sets.push(p); else if (p.films && p.films.length) p.films.forEach(f => one.push(tile(f, p))); else if (url(p.delivery) && !loading) one.push(tile({ i: p.id, link: url(p.delivery), title: p.label || clean(p, D.name), proj: p.name || "", r: .8 }, p)); });
     $("#cnFilms").innerHTML = `${one.length ? `<section class="cn-sec"><h2 class="cn-h2">${L("الفيديوهات", "Your films")}</h2><div class="cn-wall" data-fill>${one.join("")}</div></section>` : loading ? `<section class="cn-sec"><h2 class="cn-h2">${L("الفيديوهات", "Your films")}</h2><p class="cn-empty">${L("نجهّز أفلامك للعرض…", "Getting your films ready…")}</p></section>` : ""}
@@ -236,7 +237,7 @@ const start = o => {
   addEventListener("popstate", () => shut(true));
   addEventListener("keydown", e => { if (!PL || !PL.classList.contains("on")) return; if (e.key === "Escape") shut(); const b = [...PL.querySelectorAll(".cn-rail button")], k = b.findIndex(x => x.classList.contains("on")), d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0, n = d && b[k + (en ? d : -d)]; if (n) play(n.dataset.film); if (e.key === "Tab") { const q = [...PL.querySelectorAll("button,a,iframe")]; if (e.shiftKey && document.activeElement === q[0]) { e.preventDefault(); q[q.length - 1].focus(); } } });
 
-  root.addEventListener("click", e => { const b = e.target.closest("[data-film],[data-set],[data-cn]"); if (!b) return; if (b.dataset.film) play(b.dataset.film); else if (b.dataset.set) { const y = scrollY; wide[b.dataset.set] = 1; films(); scrollTo(0, y); } else if (b.dataset.cn === "rows") { allRows = true; page(); } else if (b.dataset.cn === "close") shut(); else if (b.dataset.cn === "lang") o.setLang(en ? "ar" : "en"); });
+  root.addEventListener("click", e => { const b = e.target.closest("[data-film],[data-set],[data-cn]"); if (!b) return; if (b.dataset.film) play(b.dataset.film); else if (b.dataset.set) { b.disabled = true; b.textContent = L("لحظة…", "One moment…"); const id = b.dataset.set, p = D.items.find(x => String(x.id) === id); ensure(p.films).then(() => { const y = scrollY; wide[id] = 1; films(); scrollTo(0, y); }); } else if (b.dataset.cn === "rows") { allRows = true; page(); } else if (b.dataset.cn === "close") shut(); else if (b.dataset.cn === "lang") o.setLang(en ? "ar" : "en"); });
 
   /* ---------- run ---------- */
   (async () => {
@@ -244,7 +245,9 @@ const start = o => {
     const media = api({ action: "portal_media" }).then(r => { ls(key, r.media); return r.media; }).catch(e => { console.log("media", e); return null; });
     try { D = (await api({ action: "portal" })).portal; } catch (e) { inn.remove(); root.querySelector("#cnPage").innerHTML = `<div class="pt-err">${/NOT_FOUND/.test(String(e && e.message)) ? L("هذا الرابط غير فعّال — اطلب رابطًا جديدًا.", "This link is no longer active — ask for a new one.") : L("تعذّر الاتصال الآن — حاول تحديث الصفحة.", "Couldn't connect — please refresh.")}</div>`; return; }
     document.title = D.name + " × Remotion"; $("#cnFoot").hidden = false; if (D.drive) $("#cnFoot nav").insertAdjacentHTML("beforeend", `<a href="${esc(D.drive)}" target="_blank" rel="noopener"><bdi>${L("كل الملفات على Drive", "All files on Drive")}</bdi></a>`); const w = $("#cnWith"); if (w && !again) { w.innerHTML = `<bdi>${esc(D.name)}</bdi><span>×</span><b style="font-weight:600">Remotion</b>`; w.hidden = false; }
-    const draw = async m => { build(m); page(); await Promise.race([Promise.all(FILMS.map(f => pic(f).catch(() => 0))), sleep(7000)]); FILMS.forEach(f => { if (!f.look) { f.look = { src: "", c: [14, 100, 190] }; f.r = f.w && f.h ? f.w / f.h : 9 / 16; f.col = "14,110,220"; } }); films(); shown = JSON.stringify(m); };
+    const settle = f => { if (!f.look) { f.late = true; f.look = { src: "", c: [14, 100, 190] }; f.r = f.w && f.h ? f.w / f.h : 9 / 16; f.col = "14,110,220"; } };
+    ensure = async list => { const jobs = list.filter(f => !f.look).map(f => { const j = pic(f).catch(() => 0); f.job = j; return j; }); await Promise.race([Promise.all(jobs), sleep(6000)]); list.forEach(f => { if (f.look) return; settle(f); const keep = f.look; f.job.then(() => { if (f.look === keep) return; let t = 0; clearTimeout(ensure.t); ensure.t = setTimeout(() => { if (!(PL && PL.classList.contains("on"))) { t = scrollY; films(); scrollTo(0, t); } }, 400); }); }); };
+    const draw = async m => { build(m); page(); await ensure(D.items.flatMap(p => (p.films || []).length > 4 ? p.films.slice(0, 12) : p.films || [])); films(); shown = JSON.stringify(m); };
     build(old); page(); films(true); const first = old ? draw(old) : null; await sleep(Math.max(0, least - (Date.now() - t0))); lens(); turnDials(); await first;
     const now = await media; if (now && JSON.stringify(now) !== shown) { while (PL && PL.classList.contains("on")) await sleep(500); const y = scrollY; await draw(now); scrollTo(0, y); } else if (!now && !old) films();
   })();
