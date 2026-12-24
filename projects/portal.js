@@ -169,7 +169,7 @@ const start = o => {
     const order = its.slice().sort((a, b) => (+b.deliveredAt || 0) - (+a.deliveredAt || 0) || String(b.due || "").localeCompare(String(a.due || "")));
     order.forEach(p => { const list = (media && media[p.id]) || [], v = list.filter(x => x.k === "v"), name = clean(p, q);
       p.label = name; p.films = [];
-      v.forEach(x => { if (seen[x.i]) return; seen[x.i] = 1; const t = nice(x.n); const f = { ...x, pid: p.id, title: v.length === 1 && !latin(name) ? name : t || name, proj: v.length === 1 && !latin(name) ? (p.name || "") : name, date: p.deliveredAt || p.due, done: isDone(p) }; p.films.push(f); FILMS.push(f); });
+      v.forEach(x => { if (seen[x.i]) return; seen[x.i] = 1; const raw = String(x.n).replace(/\.\w+$/, ""), t = /^\d{1,4}$/.test(raw.trim()) ? L("فيديو", "Video") + " " + raw.trim() : /[0-9a-f]{8}[-_][0-9a-f]{4}|^(hf|img|vid|dsc|mvi|pxl|gx|screen)[ _-]?\d{4,}|^\d{8,}/i.test(raw) ? name + (v.length > 1 ? " " + (v.indexOf(x) + 1) : "") : nice(x.n); const f = { ...x, pid: p.id, title: v.length === 1 && !latin(name) ? name : t || name, proj: v.length === 1 && !latin(name) ? (p.name || "") : name, date: p.deliveredAt || p.due, done: isDone(p) }; p.films.push(f); FILMS.push(f); });
       list.filter(x => x.k === "p" || x.k === "i").forEach(x => { if (!seen[x.i]) { seen[x.i] = 1; DOCS.push({ ...x, title: nice(x.n), proj: name }); } }); });
   }
   const url = s => (String(s || "").match(/https?:\/\/\S+/) || [])[0];
