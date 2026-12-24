@@ -60,10 +60,10 @@ button.cn-row{transition:background .25s}button.cn-row:hover .n{color:var(--c1)}
 /* every project stands on its own: its name, a line above it, room around it */
 .cn-groups{--fw:clamp(190px,14.4vw,262px);--in:18px;display:flex;flex-wrap:wrap;gap:clamp(48px,5.2vw,84px) clamp(36px,4.6vw,84px)}
 .cn-g{min-width:0;display:flex;flex-direction:column;width:min(100%,calc(var(--n)*var(--fw) + (var(--n) - 1)*var(--in)))}
-.cn-gh{border-top:2px solid rgba(255,255,255,.22);padding:15px 0 18px;min-height:112px}.cn-gh h3{font-size:19px;font-weight:600;line-height:1.35;letter-spacing:-.01em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}html[lang=ar] .cn-gh h3{letter-spacing:0}
-.cn-gh p{color:var(--mute);font-size:13.5px;margin-top:5px!important;line-height:1.55}
+.cn-gh{border-top:2px solid rgba(255,255,255,.22);padding:15px 0 18px;}.cn-gh h3{font-size:19px;font-weight:600;line-height:1.35;letter-spacing:-.01em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}html[lang=ar] .cn-gh h3{letter-spacing:0}
+.cn-gh p{color:var(--mute);font-size:13.5px;margin-top:5px!important;line-height:1.55}html[dir=rtl] .cn-gh p bdi{text-align:right}html[dir=ltr] .cn-gh p bdi{text-align:left}.cn-gh p bdi{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cn-groups:not(.land) .cn-gh h3{-webkit-line-clamp:1}
 .cn-gi{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:26px var(--in)}.cn-gi .cn-t{max-width:none}
-.cn-groups.land{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(330px,27vw,480px)),1fr))}.cn-groups.land .cn-g{width:auto}.cn-groups.land .cn-gh{min-height:0;padding-bottom:16px}.cn-groups.land .cn-f{aspect-ratio:16/9}
+.cn-groups.land{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(330px,27vw,480px)),1fr))}.cn-groups.land .cn-g{width:auto}.cn-groups.land .cn-gh{padding-bottom:16px}.cn-groups.land .cn-f{aspect-ratio:16/9}
 .cn-groups+.cn-groups{margin-top:clamp(48px,5.2vw,84px)}
 @media(min-width:1000px){.cn-groups.land .cn-g.many{grid-column:1/-1}.cn-groups.land .many .cn-gi{grid-template-columns:repeat(auto-fill,minmax(clamp(330px,27vw,480px),1fr));gap:34px clamp(36px,4.6vw,84px)}}
 .cn-set{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,clamp(150px,13.4vw,240px)),1fr));gap:clamp(28px,3vw,46px) clamp(14px,2vw,34px)}.cn-set.land{grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(300px,21vw,400px)),1fr))}.cn-set .cn-t{max-width:none}.cn-set.land .cn-f{aspect-ratio:16/9}
@@ -113,7 +113,7 @@ button.cn-row{transition:background .25s}button.cn-row:hover .n{color:var(--c1)}
   .cn-mast{align-items:center;gap:16px}.cn-ring.all{width:104px;height:104px}.cn-ring.all b{font-size:27px}.cn-ring.all b small{font-size:10.5px;margin-top:3px}.cn-sum{font-size:15.5px}.cine .cn-row{gap:14px;padding:14px 0}
   .cn-t{--h:270px;max-width:none}.cn-t.w{flex-basis:100%}.cn-wall{gap:24px 12px}.cn-wall::after{flex:0 0 0}.cn-card svg{width:130%}
   .cn-stage{margin:0}.cn-scr{border-radius:0}.cn-pbot .cn-ghost span{display:none}.cn-pbot .cn-ghost{padding:12px!important}
-  .cn-groups{--fw:100%;display:block}.cn-groups .cn-g{width:100%}.cn-groups .cn-g+.cn-g,.cn-groups+.cn-groups{margin-top:46px}.cn-gh{min-height:0;padding-bottom:14px}.cn-gh h3{font-size:18px}.cn-groups:not(.land) .cn-gi{grid-template-columns:repeat(2,minmax(0,1fr))}.cn-groups:not(.land) .one .cn-gi{display:block}.cn-groups:not(.land) .one .cn-t{display:grid;grid-template-columns:minmax(0,56%) minmax(0,1fr);gap:16px;align-items:end}.cn-groups:not(.land) .one .cn-cap{flex-direction:column;padding:0 0 4px}.cn-groups.land .cn-gi{grid-template-columns:minmax(0,1fr)}
+  .cn-groups{--fw:100%;display:block}.cn-groups .cn-g{width:100%}.cn-groups .cn-g+.cn-g,.cn-groups+.cn-groups{margin-top:46px}.cn-gh{padding-bottom:14px}.cn-groups:not(.land) .cn-gh h3{-webkit-line-clamp:2}.cn-gh h3{font-size:18px}.cn-groups:not(.land) .cn-gi{grid-template-columns:repeat(2,minmax(0,1fr))}.cn-groups:not(.land) .one .cn-gi{display:block}.cn-groups:not(.land) .one .cn-t{display:grid;grid-template-columns:minmax(0,56%) minmax(0,1fr);gap:16px;align-items:end}.cn-groups:not(.land) .one .cn-cap{flex-direction:column;padding:0 0 4px}.cn-groups.land .cn-gi{grid-template-columns:minmax(0,1fr)}
   .cn-foot{flex-direction:column;align-items:flex-start}
 }
 @media(max-height:480px){.cn-top{padding-top:84px}}
@@ -186,8 +186,8 @@ const start = o => {
   const url = s => (String(s || "").match(/https?:\/\/\S+/) || [])[0];
   const byNew = (a, b) => (+b.deliveredAt || 0) - (+a.deliveredAt || 0) || String(b.due || "").localeCompare(String(a.due || ""));
   const word = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : `${n} ${n < 11 ? few : many}`;
-  const dial = (v, inner, all) => `<div class="cn-ring${all ? " all" : ""}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="40"/><circle class="f" cx="50" cy="50" r="40" data-v="${v}" style="stroke-dashoffset:251.3"/></svg><b>${inner}</b></div>`;
-  const turnDials = () => requestAnimationFrame(() => requestAnimationFrame(() => root.querySelectorAll(".cn-ring .f").forEach(c => c.style.strokeDashoffset = 251.3 * (1 - c.dataset.v / 100))));
+  const dial = (v, inner, all) => `<div class="cn-ring${all ? " all" : ""}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="40"/><circle class="f" cx="50" cy="50" r="40" data-v="${v}" style="stroke-dashoffset:${turned ? (251.3 * (1 - v / 100)).toFixed(1) : 251.3}"/></svg><b>${inner}</b></div>`;
+  let turned = false; const turnDials = () => { turned = true; root.querySelectorAll(".cn-ring .f").forEach(c => { void c.getBoundingClientRect(); c.style.strokeDashoffset = 251.3 * (1 - c.dataset.v / 100); }); };
 
   /* ---------- page: where everything stands, then the films ---------- */
   let allRows = false;
@@ -201,7 +201,6 @@ const start = o => {
     $("#cnTop").innerHTML = `<div class="cn-back${$("#cnTop .cn-back.on") ? " on" : ""}" id="cnAmb" style="${$("#cnAmb") ? esc($("#cnAmb").style.cssText) : ""}"></div><div class="cn-bar">${wm}<button class="lang-btn" type="button" data-cn="lang">${en ? "عربي" : "English"}</button></div>
       <div class="cn-mast"><div><div class="cn-hey">${L("أهلًا", "Welcome")}</div><h1 class="cn-h1${lat ? " lat" : ""}"><bdi>${esc(D.name)}</bdi></h1>${its.length ? `<p class="cn-sum">${sum}</p>` : `<p class="cn-sum">${L("ستظهر مشاريعك هنا فور أن نبدأ.", "Your projects will show here as soon as we start.")}</p>`}</div>${its.length ? dial(100 * n / its.length, `${n}/${its.length}<small>${L("تم تسليمه", "delivered")}</small>`, true) : ""}</div>
       ${its.length ? `<div class="cn-board">${open.map(line).join("")}${few.map(line).join("")}</div>${few.length < n ? `<button type="button" class="cn-ghost cn-more" data-cn="rows">${L(`عرض كل المشاريع (${its.length})`, `Show all ${its.length} projects`)}</button>` : ""}` : ""}`;
-    turnDials();
   }
   const tile = (f, p, g) => { const fresh = p.deliveredAt && Date.now() - p.deliveredAt < 6048e5 && isDone(p), A = f.link ? `a href="${esc(f.link)}" target="_blank" rel="noopener"` : `button type="button" data-film="${esc(f.i)}"`;
     return `<div class="cn-t${(f.r || .56) > 1.1 ? " w" : ""}" style="--r:${(f.r || .5625).toFixed(4)};--c:${f.col || "14,110,220"}"><${A} class="cn-f" aria-label="${esc((f.link ? L("افتح", "Open") : L("شاهد", "Watch")) + " " + f.title)}"><div class="cn-pic">${face(f)}</div>${f.link ? "" : GO}${fresh ? `<span class="cn-new">${L("جديد", "New")}</span>` : p.stage === "review" ? `<span class="cn-new">${L("بانتظار ملاحظاتك", "Your notes")}</span>` : ""}${f.d ? `<span class="cn-tag">${mmss(f.d)}</span>` : ""}</${f.link ? "a" : "button"}>
@@ -210,12 +209,12 @@ const start = o => {
   const wide = {}; let ensure = async () => {};
   function films(loading) {
     const its = (D.items || []).slice().sort(byNew), one = [], sets = []; its.forEach(p => { if (p.films && p.films.length > 4) sets.push(p); else if (p.films && p.films.length) one.push(p); else if (url(p.delivery) && !loading) one.push({ ...p, films: [{ i: p.id, link: url(p.delivery), title: p.label || clean(p, D.name), proj: p.name || "", r: .8 }] }); });
-    const group = p => { const n = p.films.length, ok = isDone(p); return `<article class="cn-g${n > 1 ? " many" : " one"}" style="--n:${n}"><header class="cn-gh"><h3><bdi>${esc(p.label || clean(p, D.name))}</bdi></h3><p>${p.name ? `<bdi>${esc(p.name)}</bdi><br>` : ""}${ok && p.deliveredAt ? day(p.deliveredAt) : p.stage === "review" ? L("بانتظار ملاحظاتك", "Waiting for your notes") : ""}</p></header><div class="cn-gi">${p.films.map(f => tile(f, p, true)).join("")}</div></article>`; };
+    const group = p => { const n = p.films.length, ok = isDone(p); return `<article class="cn-g${n > 1 ? " many" : " one"}" style="--n:${n}"><header class="cn-gh"><h3><bdi>${esc(p.label || clean(p, D.name))}</bdi></h3><p>${p.name ? `<bdi title="${esc(p.name)}">${esc(p.name)}</bdi>` : ""}${ok && p.deliveredAt ? day(p.deliveredAt) : p.stage === "review" ? L("بانتظار ملاحظاتك", "Waiting for your notes") : "&nbsp;"}</p></header><div class="cn-gi">${p.films.map(f => tile(f, p, true)).join("")}</div></article>`; };
     const flat = p => p.films.every(f => (f.r || .56) > 1.1), tall = one.filter(p => !flat(p)), land = one.filter(flat), bands = [tall.length && `<div class="cn-groups">${tall.map(group).join("")}</div>`, land.length && `<div class="cn-groups land">${land.map(group).join("")}</div>`].filter(Boolean); if (land.length && tall.length && byNew(land[0], tall[0]) < 0) bands.reverse();
     $("#cnFilms").innerHTML = `${one.length ? `<section class="cn-sec"><h2 class="cn-h2">${L("الفيديوهات", "Your films")}</h2>${bands.join("")}</section>` : loading ? `<section class="cn-sec"><h2 class="cn-h2">${L("الفيديوهات", "Your films")}</h2><p class="cn-empty">${L("نجهّز أفلامك للعرض…", "Getting your films ready…")}</p></section>` : ""}
       ${sets.map(p => { const n = p.films.length, few = wide[p.id] ? p.films : p.films.slice(0, 12); return `<section class="cn-sec"><div class="cn-sech"><h2 class="cn-h2"><bdi>${esc(p.label)}</bdi></h2><p><bdi>${esc(p.name || "")}</bdi> · ${en ? `${n} videos` : word(n, "", "", "فيديوهات", "فيديو")}${isDone(p) && p.deliveredAt ? ` · ${day(p.deliveredAt)}` : ""}</p></div><div class="cn-set${flat(p) ? " land" : ""}">${few.map(f => tile(f, p, true)).join("")}</div>${few.length < n ? `<button type="button" class="cn-ghost cn-more" data-set="${esc(p.id)}">${L(`عرض كل الفيديوهات (${n})`, `Show all ${n} videos`)}</button>` : ""}</section>`; }).join("")}
       ${DOCS.length ? `<section class="cn-sec"><h2 class="cn-h2">${L("من وراء الفيلم", "Behind the films")}</h2><div class="cn-shelf">${DOCS.map(x => `<a class="cn-doc" href="https://drive.google.com/file/d/${esc(x.i)}/view" target="_blank" rel="noopener"><span class="p" style="background-image:url('https://lh3.googleusercontent.com/d/${esc(x.i)}=w600')"></span><b><bdi>${esc(x.title)}</bdi></b></a>`).join("")}</div></section>` : ""}`;
-    motion(); const a = its.flatMap(p => p.films || []).find(f => f.look && f.look.src), b = $("#cnAmb"); if (a && b) { b.style.backgroundImage = `url('${a.look.small || a.look.src}')`; b.classList.add("on"); }
+    fit(); motion(); const a = its.flatMap(p => p.films || []).find(f => f.look && f.look.src), b = $("#cnAmb"); if (a && b) { b.style.backgroundImage = `url('${a.look.small || a.look.src}')`; b.classList.add("on"); }
   }
   const dl = f => f.x ? `<span class="cn-js">${L("للمشاهدة فقط الآن", "View only for now")}</span>` : `<a class="cn-ghost" href="${down(f)}" target="_blank" rel="noopener" aria-label="${L("تحميل", "Download")}">${I.down}<span>${L("تحميل", "Download")}</span></a>`;
   // lays the moving preview over the still
@@ -225,6 +224,10 @@ const start = o => {
     if (!touch) { tiles.forEach(t => { let on = 0; t.addEventListener("pointerenter", () => { on = 1; setTimeout(async () => { if (!on) return; await moving(F(t), t.querySelector(".cn-pic")); if (!on) stop(t); }, 130); }); t.addEventListener("pointerleave", () => { on = 0; stop(t); }); }); return; }
     const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? moving(F(e.target), e.target.querySelector(".cn-pic")) : stop(e.target)), { rootMargin: "-32% 0px -32% 0px", threshold: .01 }); tiles.forEach(t => io.observe(t));
   }
+
+  // if a slightly smaller picture puts every project on one line, use it; otherwise keep the comfortable size
+  function fit() { root.querySelectorAll(".cn-groups:not(.land)").forEach(g => { g.style.removeProperty("--fw"); g.style.removeProperty("column-gap"); if (innerWidth <= 760) return; const n = [...g.children].map(x => +x.style.getPropertyValue("--n")), k = n.reduce((a, b) => a + b, 0), gap = Math.min(parseFloat(getComputedStyle(g).columnGap), 60), w = (g.clientWidth - (n.length - 1) * gap - (k - n.length) * 18) / k - .5; if (w >= 205) { g.style.setProperty("--fw", Math.min(w, 300) + "px"); if (w < 300) g.style.columnGap = gap + "px"; } }); }
+  addEventListener("resize", fit);
 
   /* ---------- player ---------- */
   let PL = null, cur = null, back = null;
