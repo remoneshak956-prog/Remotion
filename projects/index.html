@@ -1910,7 +1910,7 @@ $("#cpForm").addEventListener("submit",e=>{ e.preventDefault(); const name=$("#c
 $("#cpBody").addEventListener("click",async e=>{ const b=e.target.closest("button"); if(!b) return;
   if(b.dataset.cpcopy){ const u=cpUrl(b.dataset.cpcopy); try{ await navigator.clipboard.writeText(u); toast("تم النسخ ✓"); }catch{ prompt("",u); } }
   if(b.dataset.cpprev){ const c=CLIENTS.find(x=>x.token===b.dataset.cpprev); if(!c) return;
-    try{ if(!window.RmPrev) await new Promise((ok,no)=>{ const s=document.createElement("script"); s.src="/projects/previews.js?v=1"; s.onload=ok; s.onerror=no; document.head.appendChild(s); }); RmPrev.open({L,esc,call,client:c,items,thumb:i=>"https://lh3.googleusercontent.com/d/"+i+"=w200"}); }catch(e){ toast(L("تعذّر الاتصال، حاول مرة أخرى","No connection, try again")); } }
+    try{ if(!window.RmPrev) await new Promise((ok,no)=>{ const s=document.createElement("script"); s.src="/projects/previews.js?v=2"; s.onload=ok; s.onerror=no; document.head.appendChild(s); }); RmPrev.open({L,esc,call,client:c,items,thumb:i=>"https://lh3.googleusercontent.com/d/"+i+"=w200"}); }catch(e){ toast(L("تعذّر الاتصال، حاول مرة أخرى","No connection, try again")); } }
   if(b.dataset.cpwa){ const c=CLIENTS.find(x=>x.token===b.dataset.cpwa); if(!c) return;
     const msg=["أهلًا 👋","هذا رابط متابعة مشاريعك مع Remotion — يمكنك من خلاله الاطلاع على جميع الأعمال وحالتها وعدد الفيديوهات وروابط التسليم:","",cpUrl(c.token),"","— Remotion"].join("\n");
     window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank"); }
