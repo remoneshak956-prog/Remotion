@@ -226,7 +226,7 @@ const start = o => {
   }
 
   // if a slightly smaller picture puts every project on one line, use it; otherwise keep the comfortable size
-  function fit() { root.querySelectorAll(".cn-groups:not(.land)").forEach(g => { g.style.removeProperty("--fw"); g.style.removeProperty("column-gap"); if (innerWidth <= 760) return; const sum = v => [...g.children].reduce((a, x) => a + +x.style.getPropertyValue(v), 0), n = g.children, k = sum("--n"), m = sum("--m"), gap = Math.min(parseFloat(getComputedStyle(g).columnGap), 60), w = (g.clientWidth - (n.length - 1) * gap - (m - n.length) * 18) / k - .5; if (w >= 205) { g.style.setProperty("--fw", Math.min(w, 300) + "px"); if (w < 300) g.style.columnGap = gap + "px"; } }); }
+  function fit() { root.querySelectorAll(".cn-groups:not(.land)").forEach(g => { g.style.removeProperty("--fw"); g.style.removeProperty("column-gap"); if (innerWidth <= 760) return; const sum = v => [...g.children].reduce((a, x) => a + +x.style.getPropertyValue(v), 0), n = g.children, k = sum("--n"), m = sum("--m"), gap = Math.min(parseFloat(getComputedStyle(g).columnGap), 60), w = (g.clientWidth - (n.length - 1) * gap - (m - n.length) * 18) / k - .5; if (w >= 205) { g.style.setProperty("--fw", Math.min(w, 300) + "px"); g.style.columnGap = gap + "px"; } }); }
   addEventListener("resize", fit);
 
   /* ---------- player ---------- */
