@@ -5,7 +5,7 @@
 const CSS = `
 html.cine,html.cine body{background:#050507;color-scheme:dark}
 html.cine body{overflow-x:hidden}
-#portal.cine{--ink:#F4F6F9;--mute:#A3ABB8;--dim:#6C7482;--line:rgba(255,255,255,.12);--c1:#1FE6EA;--c2:#0E94EA;--c3:#055EF6;--amb:20,60,110;--pad:clamp(18px,4.6vw,72px);
+#portal.cine{--ink:#F4F6F9;--mute:#A3ABB8;--dim:#6C7482;--line:rgba(255,255,255,.12);--c1:#1FE6EA;--c2:#0E94EA;--c3:#055EF6;--amb:20,60,110;--pad:max(clamp(18px,4.6vw,72px),calc((100vw - 1780px)/2));
   color:var(--ink);background:#050507;min-height:100svh;font-family:"Poppins","IBM Plex Sans Arabic",sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
 html[lang=ar] #portal.cine{font-family:"IBM Plex Sans Arabic","Poppins",sans-serif}
 .cine *{box-sizing:border-box}.cine button,.cine a{font:inherit;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}.cine button{background:none;border:0;padding:0;cursor:pointer;text-align:start}
@@ -15,14 +15,14 @@ html[lang=ar] #portal.cine{font-family:"IBM Plex Sans Arabic","Poppins",sans-ser
 
 /* bar */
 .cn-bar{position:absolute;inset-inline:0;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px var(--pad)}
-.cn-bar .wm{font-size:21px}.cn-bar .lang-btn,.cn-x{background:rgba(10,12,18,.42);border:1px solid var(--line);border-radius:99px;padding:7px 15px;font-size:12.5px;color:var(--ink);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#portal.cine .wm{color:#F4F6F9}.cn-bar .wm{font-size:21px}.cn-bar .lang-btn,.cn-x{background:rgba(10,12,18,.42);border:1px solid var(--line);border-radius:99px;padding:7px 15px;font-size:12.5px;color:var(--ink);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 
 /* hero */
 .cn-hero{position:relative;min-height:100svh;display:grid;align-items:end;overflow:hidden;isolation:isolate}
 .cn-lay{position:absolute;inset:0;opacity:0;transition:opacity 1.3s ease;z-index:-1}.cn-lay.on{opacity:1}
 .cn-back{position:absolute;inset:-12%;background-size:cover;background-position:center;filter:blur(46px) saturate(1.25) brightness(.5)}
 .cn-lay .cn-pic{position:absolute;overflow:hidden}
-.cn-lay.tall .cn-pic{inset-inline-end:clamp(40px,9vw,150px);top:50%;height:min(76svh,880px);aspect-ratio:var(--r);transform:translateY(-50%);border-radius:18px;box-shadow:0 40px 120px -20px rgba(var(--amb),.75),0 0 0 1px rgba(255,255,255,.09)}
+.cn-lay.tall .cn-pic{inset-inline-end:max(clamp(40px,9vw,150px),calc((100vw - 1480px)/2));top:50%;height:min(76svh,880px);aspect-ratio:var(--r);transform:translateY(-50%);border-radius:18px;box-shadow:0 40px 120px -20px rgba(var(--amb),.75),0 0 0 1px rgba(255,255,255,.09)}
 .cn-lay.wide .cn-pic{inset:0}
 .cn-pic>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cn-pic img{animation:cnpush 14s ease-out both}@keyframes cnpush{from{transform:scale(1.09)}to{transform:scale(1)}}
@@ -61,7 +61,7 @@ html[dir=rtl] .cn-play{padding:13px 22px 13px 26px!important}
 /* wall: every film keeps its own shape */
 .cn-wall{display:flex;flex-wrap:wrap;gap:clamp(20px,2.6vw,38px) clamp(12px,1.5vw,24px)}
 .cn-wall::after{content:"";flex:1e6 0 0}
-.cn-t{flex:var(--r) 1 calc(var(--r)*var(--h));min-width:0;max-width:calc(var(--r)*var(--h)*1.45);--h:clamp(250px,33vw,470px)}
+.cn-t{flex:var(--r) 1 calc(var(--r)*var(--h));min-width:0;max-width:calc(var(--r)*var(--h)*1.45);--h:max(clamp(250px,33vw,470px),var(--fill,0px))}
 .cn-f{position:relative;display:block;width:100%;aspect-ratio:var(--r);border-radius:12px;background:#0C0F16;isolation:isolate}
 .cn-f .cn-pic{position:absolute;inset:0;border-radius:inherit;overflow:hidden;transition:transform .6s cubic-bezier(.2,.8,.2,1),box-shadow .6s;z-index:1}
 .cn-f .cn-pic img{animation:none;transition:transform 6s cubic-bezier(.15,.6,.2,1)}
@@ -212,8 +212,12 @@ const start = o => {
       ${DOCS.length ? `<section class="cn-sec"><h2 class="cn-h2">${L("من وراء الفيلم", "Behind the films")}</h2><div class="cn-shelf">${DOCS.map(x => `<a class="cn-doc" href="https://drive.google.com/file/d/${esc(x.i)}/view" target="_blank" rel="noopener"><span class="p" style="background-image:url('https://lh3.googleusercontent.com/d/${esc(x.i)}=w600')"></span><b><bdi>${esc(x.title)}</bdi></b></a>`).join("")}</div></section>` : ""}
       <footer class="cn-foot">${wm}<nav><a href="https://myremotion.com" target="_blank" rel="noopener">myremotion.com</a><a href="https://instagram.com/remotion2025" target="_blank" rel="noopener">@remotion2025</a><a href="mailto:remotioncreative@gmail.com">remotioncreative@gmail.com</a>${D.drive ? `<a href="${esc(D.drive)}" target="_blank" rel="noopener"><bdi>${L("كل الملفات على Drive", "All files on Drive")}</bdi></a>` : ""}</nav></footer>`;
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const c = e.target; c.style.strokeDashoffset = 251.3 * (1 - c.dataset.v / 100); io.unobserve(c); } }), { threshold: .4 }); root.querySelectorAll(".cn-ring .f").forEach(c => io.observe(c));
-    if (FILMS.length) { hero(); motion(); }
+    fill(); if (FILMS.length) { hero(); motion(); }
   }
+
+  // few films on a wide screen: let one row grow until it fills the width
+  function fill() { const w = $(".cn-wall"); if (!w) return; const t = [...w.children], s = t.reduce((a, x) => a + (+x.style.getPropertyValue("--r") || .56), 0); w.style.setProperty("--fill", innerWidth > 900 ? Math.min((w.clientWidth - (t.length - 1) * 24) / s, innerHeight * .74, 680).toFixed(0) + "px" : "0px"); }
+  addEventListener("resize", fill);
 
   /* ---------- hero: the latest films, timed by the ring ---------- */
   const heroFilms = () => { const one = {}, l = FILMS.filter(f => f.done || f.look && f.look.src), a = l.filter(f => f.look && f.look.src), b = a.length ? a : l; return b.filter(f => { const k = f.pid; one[k] = (one[k] || 0) + 1; return one[k] <= 2; }).slice(0, 5); };
