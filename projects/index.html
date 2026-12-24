@@ -1876,7 +1876,7 @@ function renderClients(){ if(ROLE!=="owner"||!$("#cpBody")) return;
   $("#cpBody").innerHTML=CLIENTS.length?CLIENTS.map(c=>{ const n=items.filter(p=>String(p.client||"").toLowerCase().includes(c.name.toLowerCase())).length;
     return `<tr><td><b>${esc(c.name)}</b></td><td>${n}</td><td>${c.drive?`<a href="${esc(c.drive)}" target="_blank" rel="noopener">📁 فتح</a>`:"—"}</td>
       <td><span class="cp-link" dir="ltr">${esc(cpUrl(c.token))}</span></td>
-      <td style="white-space:nowrap"><button class="mini" data-cpcopy="${esc(c.token)}">📋 نسخ</button> <a class="mini" href="${esc(cpUrl(c.token))}" target="_blank" rel="noopener">👁 افتح</a> <button class="mini" data-cpwa="${esc(c.token)}">📲 واتساب</button> <button class="mini" data-notr="1" data-cpprev="${esc(c.token)}">🎞 ${L("الأغلفة","Covers")}</button> <button class="mini" data-cpedit="${esc(c.token)}">تعديل</button> <button class="mini bad" data-cpdel="${esc(c.token)}">مسح</button></td></tr>`; }).join("")
+      <td style="white-space:nowrap"><button class="mini" data-cpcopy="${esc(c.token)}">📋 نسخ</button> <a class="mini" href="${esc(cpUrl(c.token))}" target="_blank" rel="noopener">👁 افتح</a> <button class="mini" data-cpwa="${esc(c.token)}">📲 واتساب</button> ${n&&items.some(p=>p.stage==="done"&&String(p.client||"").toLowerCase().includes(c.name.toLowerCase()))?`<button class="mini" data-notr="1" data-cprate="${esc(c.token)}">⭐ ${L("اطلب تقييم","Ask for a rating")}</button> `:""}<button class="mini" data-notr="1" data-cpprev="${esc(c.token)}">🎞 ${L("الأغلفة","Covers")}</button> <button class="mini" data-cpedit="${esc(c.token)}">تعديل</button> <button class="mini bad" data-cpdel="${esc(c.token)}">مسح</button></td></tr>`; }).join("")
     :`<tr><td colspan="5" style="color:var(--dim)">${L('لا توجد روابط بعد — اكتب اسم العميل في الأعلى واضغط "أنشئ رابطًا".','No links yet — type a client name above and tap “Create link”.')}</td></tr>`;
 }
 function cpReset(){ cpEditing=null; $("#cpForm").reset(); $("#cpCancel").style.display="none"; $("#cpAdd").textContent="🔗 أنشئ رابطًا"; }
@@ -1895,6 +1895,9 @@ $("#cpBody").addEventListener("click",async e=>{ const b=e.target.closest("butto
     try{ if(!window.RmPrev) await new Promise((ok,no)=>{ const s=document.createElement("script"); s.src="/projects/previews.js?v=2"; s.onload=ok; s.onerror=no; document.head.appendChild(s); }); RmPrev.open({L,esc,call,client:c,items,thumb:i=>"https://lh3.googleusercontent.com/d/"+i+"=w200"}); }catch(e){ toast(L("تعذّر الاتصال، حاول مرة أخرى","No connection, try again")); } }
   if(b.dataset.cpwa){ const c=CLIENTS.find(x=>x.token===b.dataset.cpwa); if(!c) return;
     const msg=["أهلًا 👋","هذا رابط متابعة مشاريعك مع Remotion — يمكنك من خلاله الاطلاع على جميع الأعمال وحالتها وعدد الفيديوهات وروابط التسليم:","",cpUrl(c.token),"","— Remotion"].join("\n");
+    window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank"); }
+  if(b.dataset.cprate){ const c=CLIENTS.find(x=>x.token===b.dataset.cprate); if(!c) return;
+    const msg=["أهلًا 👋","سعدنا بالعمل معك. يهمنا رأيك: اكتب لنا كلمة بسيطة من هنا، ولن تأخذ أكثر من دقيقة ⭐","",cpUrl(c.token)+"&rate","","— Remotion"].join("\n");
     window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank"); }
   if(b.dataset.cpedit){ const c=CLIENTS.find(x=>x.token===b.dataset.cpedit); if(!c) return; cpEditing=c.token; $("#cpName").value=c.name; $("#cpDrive").value=c.drive||""; $("#cpCancel").style.display=""; $("#cpAdd").textContent="حفظ التعديل"; $("#cpName").focus(); }
   if(b.dataset.cpdel){ if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="متأكد؟"; setTimeout(()=>{ b.dataset.sure=""; b.textContent="مسح"; },3000); return; }
