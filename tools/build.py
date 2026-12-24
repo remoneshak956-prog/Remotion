@@ -24,11 +24,11 @@ def ver(p):
     return hashlib.md5(open(p, 'rb').read()).hexdigest()[:8]
 def write(path, s):
     if path.endswith('.html'):   # versioned assets, so a deploy is never hidden by the CDN or browser cache
-        s = re.sub(r'/assets/(pages\.css|light\.css|comments\.js)(\?v=\w+)?"', lambda m: f'/assets/{m.group(1)}?v={ver("assets/" + m.group(1))}"', s)
+        s = re.sub(r'/assets/(pages\.css|light\.css|glass\.css|glass\.js|comments\.js)(\?v=\w+)?"', lambda m: f'/assets/{m.group(1)}?v={ver("assets/" + m.group(1))}"', s)
     os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
     open(path, 'w', encoding='utf-8').write(s)
 
-THEME = '<!--theme--><script>' + open('tools/theme-head.js', encoding='utf-8').read().strip().replace('DEFAULT_THEME', CFG.get('theme', 'dark')) + '</script><link rel="stylesheet" href="/assets/light.css"><!--/theme-->'
+THEME = '<!--theme--><script>' + open('tools/theme-head.js', encoding='utf-8').read().strip().replace('DEFAULT_THEME', CFG.get('theme', 'dark')) + '</script><link rel="stylesheet" href="/assets/light.css"><link rel="stylesheet" href="/assets/glass.css"><script src="/assets/glass.js" defer></script><!--/theme-->'
 FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">'
 WA = 'https://wa.me/971502528669?text='
 T = {

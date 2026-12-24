@@ -1,0 +1,69 @@
+/* Glass finish for the small controls and the review cards. Video cards stay as they are.
+   --gx/--gy: where the shine sits, --ga: how strong it is (moved by assets/glass.js). */
+@property --ga{syntax:'<number>';inherits:true;initial-value:0}
+html[data-theme]{
+  --g-fill:linear-gradient(160deg,rgba(255,255,255,.17),rgba(255,255,255,.055) 45%,rgba(255,255,255,.10));
+  --g-rim:rgba(255,255,255,.20);--g-ink:#fff;--g-shine:255,255,255;--g-top:.22;
+  --g-edge:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.10),inset 0 0 14px rgba(255,255,255,.06);
+  --g-drop:0 8px 24px rgba(0,0,0,.35);--g-lift:0 18px 44px rgba(14,148,234,.28)}
+html[data-theme=light]{
+  --g-fill:linear-gradient(160deg,rgba(255,255,255,.86),rgba(255,255,255,.46) 50%,rgba(255,255,255,.72));
+  --g-rim:rgba(120,140,170,.34);--g-ink:#0B1220;--g-shine:255,255,255;--g-top:.95;
+  --g-edge:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(11,18,32,.05),inset 0 0 12px rgba(255,255,255,.7);
+  --g-drop:0 1px 2px rgba(11,18,32,.06),0 8px 22px rgba(11,18,32,.09);--g-lift:0 18px 40px rgba(10,90,200,.20)}
+
+/* clear glass */
+html[data-theme] :is(.btn-ghost,.lang,.soc,.ccard,.rv-star,.quote .btn-ghost,.chap-nav a,.quote .chips span,.rvs .tm,.rvs .rv-cta,#cmList .tm){
+  background:radial-gradient(circle at var(--gx,50%) var(--gy,0%),rgba(var(--g-shine),calc(var(--ga)*var(--g-top))),transparent 58%),var(--g-fill);
+  border:1px solid var(--g-rim);box-shadow:var(--g-edge),var(--g-drop);
+  -webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%)}
+html[data-theme] :is(.btn-ghost,.lang,.quote .btn-ghost){color:var(--g-ink)}
+html[data-theme] .quote .chips span{color:var(--g-ink)}
+/* tinted glass: the main action keeps its colour so it still stands out */
+html[data-theme] .btn:not(.btn-ghost),html[data-theme] .wa{
+  --tint:linear-gradient(180deg,rgba(28,110,250,.95),rgba(5,94,246,.92));color:#fff;border:1px solid rgba(255,255,255,.30);
+  background:radial-gradient(circle at var(--gx,50%) var(--gy,0%),rgba(255,255,255,calc(var(--ga)*.30)),transparent 55%),var(--tint);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.50),inset 0 -6px 12px rgba(0,20,90,.20),0 8px 22px rgba(5,94,246,.30);
+  -webkit-backdrop-filter:blur(12px) saturate(180%);backdrop-filter:blur(12px) saturate(180%)}
+html[data-theme] :is(.btn.btn-wa,.wa){--tint:linear-gradient(180deg,rgba(18,132,68,.96),rgba(13,112,56,.94));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -6px 12px rgba(0,50,20,.22),0 8px 22px rgba(15,122,61,.30)}
+html[data-theme] .chap-nav a.on{border-color:var(--core);background:linear-gradient(160deg,rgba(14,148,234,.36),rgba(14,148,234,.16))}
+
+/* movement: swells under the pointer, squashes under the finger, springs back (scale leaves transform free) */
+html[data-theme] :is(.btn,.lang,.wa,.soc,.rv-star,.chap-nav a){scale:1;
+  transition:scale .5s cubic-bezier(.3,1.7,.5,1),transform .3s cubic-bezier(.2,.8,.2,1),--ga .35s,box-shadow .35s,color .3s,border-color .3s}
+@media(hover:hover){
+  html[data-theme] :is(.btn,.lang,.wa,.soc,.rv-star,.chap-nav a):hover{scale:1.035;--ga:1}
+  html[data-theme] :is(.btn-ghost,.lang,.soc,.rv-star):hover{box-shadow:var(--g-edge),var(--g-lift)}}
+html[data-theme] :is(.btn,.lang,.wa,.soc,.rv-star,.chap-nav a).press{scale:.95;--ga:1;transition-duration:.14s}
+
+/* ===== reviews ===== */
+.rvs{display:grid;gap:20px;perspective:1100px}
+.rvs #rvLive{margin-top:0;display:grid;gap:20px;min-width:0}
+.rvs #rvLive.rv{display:block;padding:18px 0 26px}
+.rvs #rvLive[hidden]{display:none}
+@media(min-width:861px){
+  .rvs:has(#rvLive[data-n="1"]){grid-template-columns:1.25fr 1fr}
+  .rvs:has(#rvLive[data-n="2"]){grid-template-columns:2fr 1fr}
+  .rvs #rvLive[data-n="2"]{grid-template-columns:1fr 1fr}
+  .rvs:has(#rvLive:is([data-n="1"],[data-n="2"])) .rv-cta{flex-direction:column;align-items:flex-start;justify-content:center;padding:34px}}
+html[data-theme] :is(.rvs .tm,.rvs .rv-cta,#cmList .tm){border-radius:26px;overflow:hidden;margin-top:0;transform-style:preserve-3d;
+  transform:perspective(900px) translateY(var(--ty,0)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(var(--sc,1));
+  transition:transform .6s cubic-bezier(.25,1.4,.4,1),--ga .4s,box-shadow .4s;will-change:transform}
+html[data-theme] :is(.rvs .tm,.rvs .rv-cta,#cmList .tm).move{transition-duration:.12s,.3s,.3s;box-shadow:var(--g-edge),var(--g-lift);--ga:1}
+html[data-theme] .rvs .rv .tm{margin-right:20px}
+html[data-theme] .rvs .tm{padding:32px}
+html[data-theme] .rvs .tm p{font-size:17px;color:var(--g-ink)}
+html[data-theme] .rvs .rv-cta p{font-size:19px;font-weight:400;color:var(--g-ink);max-width:34em;line-height:1.5}
+html[data-theme] .rvs .tm .who{border-top-color:var(--g-rim)}
+.rv.hold .rv-track{animation-play-state:paused}
+/* phone: the menu links are hidden there, so reviews get their own button in the bar */
+.rv-star{display:none}
+.nav-end .btn-sm{white-space:nowrap}
+@media(max-width:960px){#nav .nav-links{display:none}.rv-star{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;color:#F5B301}
+  html[data-theme=light] .rv-star{color:#B77900}}
+@media(max-width:520px){#nav{padding-left:20px;padding-right:20px}#nav .nav-end{gap:8px}#nav .btn-sm{padding:9px 13px}#nav .lang{padding:9px 11px}#nav .rv-star{width:36px;height:36px}}
+@media(max-width:380px){#nav .logo img{height:21px}#nav .btn-sm{font-size:12px;padding:9px 11px}}
+@media(min-width:961px) and (max-width:1160px){#nav .nav-links{gap:20px}}
+@media(prefers-reduced-motion:reduce){html[data-theme] :is(.rvs .tm,.rvs .rv-cta,#cmList .tm){transform:none}}
+@media(prefers-reduced-transparency:reduce){html[data-theme=dark]{--g-fill:linear-gradient(#15161a,#15161a)}html[data-theme=light]{--g-fill:linear-gradient(#fff,#fff)}}

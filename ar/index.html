@@ -706,7 +706,7 @@
 function set(t){D.dataset.theme=t==='light'?'light':'dark';var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#F5F7FA':'#000000'}
 try{c=JSON.parse(localStorage.getItem('rm-site')||'{}')||{}}catch(e){}
 set(P||c.theme||'dark');
-if(Date.now()-(c.at||0)>120000)window.rmSite=fetch(A,{credentials:'omit'}).then(function(r){return r.json()}).then(function(j){var t=j.settings&&j.settings.theme||'dark';try{localStorage.setItem('rm-site',JSON.stringify({theme:t,at:Date.now()}))}catch(e){}if(!P)set(t);return j}).catch(function(){return null})})();</script><link href="/assets/light.css?v=744274a6" rel="stylesheet"/><!--/theme-->
+if(Date.now()-(c.at||0)>120000)window.rmSite=fetch(A,{credentials:'omit'}).then(function(r){return r.json()}).then(function(j){var t=j.settings&&j.settings.theme||'dark';try{localStorage.setItem('rm-site',JSON.stringify({theme:t,at:Date.now()}))}catch(e){}if(!P)set(t);return j}).catch(function(){return null})})();</script><link href="/assets/light.css?v=744274a6" rel="stylesheet"/><link href="/assets/glass.css?v=1058fdcc" rel="stylesheet"/><script defer="" src="/assets/glass.js?v=ddb7f926"></script><!--/theme-->
 </head>
 <body class="loading">
 <div aria-hidden="true" class="loader" id="loader">
@@ -726,9 +726,9 @@ if(Date.now()-(c.at||0)>120000)window.rmSite=fetch(A,{credentials:'omit'}).then(
 <a class="logo" href="#top"><img alt="Remotion" src="/remotion-logo.png"/></a>
 <div class="nav-links">
 <a data-ar="" href="#work">الأعمال</a><a data-ar="" href="#quote">الأسعار</a><a data-ar="" href="#services">الخدمات</a>
-<a data-ar="" href="#storyboard">طريقة العمل</a><a data-ar="" href="#brands">العلامات</a><a data-ar="" href="#about">عنّي</a><a data-ar="" href="#contact">تواصل</a>
+<a data-ar="" href="#storyboard">طريقة العمل</a><a data-ar="" href="#brands">العلامات</a><a data-ar="" href="#reviews">الآراء</a><a data-ar="" href="#about">عنّي</a><a data-ar="" href="#contact">تواصل</a>
 </div>
-<div class="nav-end"><a class="lang" href="/" id="langBtn" lang="en">English</a><a class="btn btn-sm" data-ar="" href="#contact">تواصل معي</a></div>
+<div class="nav-end"><a aria-label="Reviews" class="rv-star" href="#reviews"><svg aria-hidden="true" fill="currentColor" height="17" viewbox="0 0 24 24" width="17"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45-4.7-4.6 6.5-.95z"></path></svg></a><a class="lang" href="/" id="langBtn" lang="en">English</a><a class="btn btn-sm" data-ar="" href="#contact">تواصل معي</a></div>
 </nav>
 <!-- HERO -->
 <header class="hero" id="top">
@@ -1050,14 +1050,23 @@ if(Date.now()-(c.at||0)>120000)window.rmSite=fetch(A,{credentials:'omit'}).then(
 <div class="br reveal"><b>MBR Library</b><span data-ar="">فيلم فعالية · دبي</span></div>
 <a class="br br-next reveal" href="#quote"><b data-ar="">علامتك التالية</b><span data-ar="">اطلب عرض سعر ←</span></a>
 </div>
-<!-- client comments load here from assets/comments.js --><div hidden="" id="rvLive"></div>
-<div class="rv-cta reveal"><p data-ar="">عملت معي من قبل؟ أخبر الآخرين عن تجربتك.</p><a class="btn btn-ghost" data-ar="" href="/reviews/">اكتب تعليقك <span class="arrow">←</span></a></div>
+</section>
+<!-- REVIEWS -->
+<section class="sec wrap" id="reviews">
+<div class="sec-head reveal">
+<h2 data-ar="">آراء <span class="grad">العملاء</span></h2>
+<span class="idx">[ REVIEWS / 05 ]</span>
+</div>
+<!-- published comments load into #rvLive from assets/comments.js -->
+<div class="rvs reveal"><div hidden="" id="rvLive"></div>
+<div class="rv-cta"><p data-ar="">عملت معي من قبل؟ أخبر الآخرين عن تجربتك.</p><a class="btn btn-ghost" data-ar="" href="/reviews/">اكتب تعليقك <span class="arrow">←</span></a></div>
+</div>
 </section>
 <!-- ABOUT -->
 <section class="sec wrap about" id="about">
 <div class="sec-head reveal">
 <h2 data-ar="">عنّي</h2>
-<span class="idx">[ ABOUT / 05 ]</span>
+<span class="idx">[ ABOUT / 06 ]</span>
 </div>
 <div class="about-grid">
 <div class="reveal">
@@ -1328,6 +1337,6 @@ if(Date.now()-(c.at||0)>120000)window.rmSite=fetch(A,{credentials:'omit'}).then(
   // ===== language: Arabic lives at /ar/ (built by tools/build.py); old ?lang=ar links still work =====
   if(new URLSearchParams(location.search).get('lang')==='ar'&&document.documentElement.lang!=='ar')location.replace('/ar/');
 </script>
-<script defer="" src="/assets/comments.js?v=5ec7e582"></script>
+<script defer="" src="/assets/comments.js?v=f8a2b515"></script>
 </body>
 </html>

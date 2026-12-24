@@ -705,7 +705,7 @@
 function set(t){D.dataset.theme=t==='light'?'light':'dark';var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#F5F7FA':'#000000'}
 try{c=JSON.parse(localStorage.getItem('rm-site')||'{}')||{}}catch(e){}
 set(P||c.theme||'dark');
-if(Date.now()-(c.at||0)>120000)window.rmSite=fetch(A,{credentials:'omit'}).then(function(r){return r.json()}).then(function(j){var t=j.settings&&j.settings.theme||'dark';try{localStorage.setItem('rm-site',JSON.stringify({theme:t,at:Date.now()}))}catch(e){}if(!P)set(t);return j}).catch(function(){return null})})();</script><link rel="stylesheet" href="/assets/light.css?v=744274a6"><!--/theme-->
+if(Date.now()-(c.at||0)>120000)window.rmSite=fetch(A,{credentials:'omit'}).then(function(r){return r.json()}).then(function(j){var t=j.settings&&j.settings.theme||'dark';try{localStorage.setItem('rm-site',JSON.stringify({theme:t,at:Date.now()}))}catch(e){}if(!P)set(t);return j}).catch(function(){return null})})();</script><link rel="stylesheet" href="/assets/light.css?v=744274a6"><link rel="stylesheet" href="/assets/glass.css?v=1058fdcc"><script src="/assets/glass.js?v=ddb7f926" defer></script><!--/theme-->
 </head>
 <body class="loading">
 <div class="loader" id="loader" aria-hidden="true">
@@ -726,9 +726,9 @@ if(Date.now()-(c.at||0)>120000)window.rmSite=fetch(A,{credentials:'omit'}).then(
   <a href="#top" class="logo"><img src="/remotion-logo.png" alt="Remotion"></a>
   <div class="nav-links">
     <a href="#work" data-ar='الأعمال'>Work</a><a href="#quote" data-ar='الأسعار'>Pricing</a><a href="#services" data-ar='الخدمات'>Services</a>
-    <a href="#storyboard" data-ar='طريقة العمل'>Process</a><a href="#brands" data-ar='العلامات'>Brands</a><a href="#about" data-ar='عنّي'>About</a><a href="#contact" data-ar='تواصل'>Contact</a>
+    <a href="#storyboard" data-ar='طريقة العمل'>Process</a><a href="#brands" data-ar='العلامات'>Brands</a><a href="#reviews" data-ar='الآراء'>Reviews</a><a href="#about" data-ar='عنّي'>About</a><a href="#contact" data-ar='تواصل'>Contact</a>
   </div>
-  <div class="nav-end"><a class="lang" id="langBtn" href="/ar/" lang="ar">عربي</a><a href="#contact" class="btn btn-sm" data-ar='تواصل معي'>Get in touch</a></div>
+  <div class="nav-end"><a class="rv-star" href="#reviews" aria-label="Reviews"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45-4.7-4.6 6.5-.95z"/></svg></a><a class="lang" id="langBtn" href="/ar/" lang="ar">عربي</a><a href="#contact" class="btn btn-sm" data-ar='تواصل معي'>Get in touch</a></div>
 </nav>
 
 <!-- HERO -->
@@ -1074,15 +1074,25 @@ if(Date.now()-(c.at||0)>120000)window.rmSite=fetch(A,{credentials:'omit'}).then(
     <div class="br reveal"><b>MBR Library</b><span data-ar='فيلم فعالية · دبي'>Event film · Dubai</span></div>
     <a class="br br-next reveal" href="#quote"><b data-ar='علامتك التالية'>Your brand next</b><span data-ar='اطلب عرض سعر ←'>Get a quote →</span></a>
   </div>
-  <!-- client comments load here from assets/comments.js --><div id="rvLive" hidden></div>
-  <div class="rv-cta reveal"><p data-ar='عملت معي من قبل؟ أخبر الآخرين عن تجربتك.'>Worked with me before? Tell others how it went.</p><a class="btn btn-ghost" href="/reviews/" data-ar='اكتب تعليقك <span class="arrow">←</span>'>Write a comment <span class="arrow">→</span></a></div>
+</section>
+
+<!-- REVIEWS -->
+<section class="sec wrap" id="reviews">
+  <div class="sec-head reveal">
+    <h2 data-ar='آراء <span class="grad">العملاء</span>'>Client <span class="grad">Reviews</span></h2>
+    <span class="idx">[ REVIEWS / 05 ]</span>
+  </div>
+  <!-- published comments load into #rvLive from assets/comments.js -->
+  <div class="rvs reveal"><div id="rvLive" hidden></div>
+    <div class="rv-cta"><p data-ar='عملت معي من قبل؟ أخبر الآخرين عن تجربتك.'>Worked with me before? Tell others how it went.</p><a class="btn btn-ghost" href="/reviews/" data-ar='اكتب تعليقك <span class="arrow">←</span>'>Write a comment <span class="arrow">→</span></a></div>
+  </div>
 </section>
 
 <!-- ABOUT -->
 <section class="sec wrap about" id="about">
   <div class="sec-head reveal">
     <h2 data-ar='عنّي'>About</h2>
-    <span class="idx">[ ABOUT / 05 ]</span>
+    <span class="idx">[ ABOUT / 06 ]</span>
   </div>
   <div class="about-grid">
     <div class="reveal">
@@ -1356,6 +1366,6 @@ if(Date.now()-(c.at||0)>120000)window.rmSite=fetch(A,{credentials:'omit'}).then(
   // ===== language: Arabic lives at /ar/ (built by tools/build.py); old ?lang=ar links still work =====
   if(new URLSearchParams(location.search).get('lang')==='ar'&&document.documentElement.lang!=='ar')location.replace('/ar/');
 </script>
-<script src="/assets/comments.js?v=5ec7e582" defer></script>
+<script src="/assets/comments.js?v=f8a2b515" defer></script>
 </body>
 </html>

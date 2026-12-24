@@ -19,14 +19,14 @@
   /* home: moves right to left once there are three or more */
   var home=$('#rvLive');
   function strip(items){
-    if(!home)return;home.textContent='';home.hidden=!items.length;if(!items.length)return;
-    if(items.length<3){home.className='tm-grid';items.forEach(function(c){home.appendChild(card(c))});return}
+    if(!home)return;home.textContent='';home.hidden=!items.length;home.dataset.n=items.length;if(!items.length)return;
+    if(items.length<3){home.className='';items.forEach(function(c){home.appendChild(card(c))});return}
     home.className='rv';home.tabIndex=0;var tr=el('div','rv-track'),half=[];while(half.length<6)half=half.concat(items);
     tr.style.setProperty('--rvt',half.length*7+'s');
     half.concat(half).forEach(function(c,i){tr.appendChild(card(c,i>=items.length))});home.appendChild(tr)}
   if(home){var old=cached();strip(old);
     var go=function(){get().then(function(n){if(JSON.stringify(n)!==JSON.stringify(old))strip(n)}).catch(function(){})};
-    if('IntersectionObserver' in window&&$('#brands')){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){io.disconnect();go()}},{rootMargin:'1500px'});io.observe($('#brands'))}else go()}
+    if('IntersectionObserver' in window&&$('#reviews')){var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){io.disconnect();go()}},{rootMargin:'1500px'});io.observe($('#reviews'))}else go()}
 
   /* /reviews/ : form + published comments */
   var form=$('#cmForm'),list=$('#cmList');
