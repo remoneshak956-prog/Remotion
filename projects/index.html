@@ -681,9 +681,22 @@ select.qs{background:var(--surface2);border:1px solid var(--line2);color:var(--t
 .inst-c{background:var(--surface);border:1px solid var(--line2);border-radius:18px;padding:24px;max-width:340px;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--text)}
 .inst-c ol{margin:0;padding-inline-start:20px;align-self:stretch;font-size:14px;line-height:2}.inst-c .t-sub{text-align:center}
 .upd{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:70;background:linear-gradient(90deg,#0E94EA,#055EF6);color:#fff;border:0;border-radius:99px;padding:11px 20px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 10px 30px -10px rgba(5,94,246,.7)}
-@media print{.upd,.inst,.push-ask{display:none!important}}
+@media print{.upd,.inst,.push-ask,.ib{display:none!important}}
 .push-ask{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:14px;padding:12px 16px;margin-bottom:16px;font-size:13.5px;color:var(--text)}.push-ask[hidden]{display:none}.push-ask>span{flex:1 1 200px;line-height:1.7}
-#bellBtn.off{opacity:.65}#bellBtn.off::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--amber);margin-inline-start:6px}
+#bellBtn{position:relative}#bellBtn i{position:absolute;top:-7px;inset-inline-end:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:#E5343D;color:#fff;font:600 11px/19px "Poppins",sans-serif;text-align:center;box-shadow:0 0 0 2px var(--bg)}#bellBtn i[hidden]{display:none}
+/* ===== notifications list ===== */
+.ib{position:fixed;inset:0;z-index:60}.ib[hidden]{display:none}
+.ib-c{position:absolute;display:flex;flex-direction:column;width:min(420px,calc(100vw - 24px));max-height:min(640px,calc(100dvh - 110px));background:var(--surface);border:1px solid var(--line2);border-radius:18px;box-shadow:0 30px 80px -20px rgba(0,0,0,.5);color:var(--text);overflow:hidden}
+.ib-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 12px}.ib-h b{font-size:17px}.ib-h button[hidden]{display:none}
+.ib-l{overflow-y:auto;overscroll-behavior:contain;flex:1;padding:0 8px 8px}.ib-d{padding:12px 10px 6px;font-size:12.5px;color:var(--muted)}
+.ib-i{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:2px 12px;align-items:start;width:100%;text-align:start;background:none;border:0;border-radius:12px;padding:11px 10px;font:inherit;color:inherit;cursor:pointer}.ib-i:hover,.ib-i:focus-visible{background:var(--surface2)}
+.ib-i .e{grid-row:1/3;width:38px;height:38px;border-radius:50%;background:var(--surface2);display:grid;place-items:center;font-size:17px}.ib-i.un .e{background:var(--accent-soft)}
+.ib-i .t{font-size:14px;line-height:1.5;overflow-wrap:anywhere}.ib-i.un .t{font-weight:700}.ib-i .b{grid-column:2/4;font-size:13px;line-height:1.55;color:var(--muted);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.ib-i .w{font-size:12px;color:var(--muted);white-space:nowrap;line-height:21px;display:flex;align-items:center;gap:7px}.ib-i.un .w::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.ib-e{padding:44px 24px 52px;text-align:center;color:var(--muted);font-size:14px;line-height:1.8}
+.ib-f{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:11px 18px;font-size:13px;color:var(--muted)}
+.hit{animation:hit 2.2s ease-out}@keyframes hit{0%,45%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 3px transparent}}
+@media(max-width:600px){.ib{background:rgba(0,0,0,.5)}.ib-c{inset:auto 0 0 0!important;width:100%;max-height:86dvh;border-radius:20px 20px 0 0;border-width:1px 0 0;padding-bottom:env(safe-area-inset-bottom)}.ib-i{padding-block:13px}}
 .push-ev{list-style:none;margin:0;padding:0;align-self:stretch;font-size:13.5px;line-height:2.1}.push-msg{font-size:13px;line-height:1.7;text-align:center}.push-msg.bad{color:var(--red)}.push-msg.good{color:var(--green)}
 
 .cal-ag{display:none;flex-direction:column;gap:6px;margin-top:12px}.cal-a{display:flex;gap:12px;align-items:center;text-align:start;background:var(--surface2);border:1px solid var(--line);border-inline-start:3px solid var(--accent);border-radius:10px;padding:10px 12px;color:var(--text);font:inherit;font-size:13px;cursor:pointer}.cal-a b{min-width:22px;font-size:15px}.cal-a.late{border-inline-start-color:var(--red)}.cal-a.soon{border-inline-start-color:var(--amber)}.cal-a.done{border-inline-start-color:var(--green);color:var(--muted)}
@@ -743,7 +756,7 @@ select.qs{background:var(--surface2);border:1px solid var(--line2);color:var(--t
     <div class="hdr-actions">
       <button class="theme-btn" type="button" aria-label="Theme"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><span class="th-name"></span></button>
       <button class="lang-btn" type="button">English</button>
-      <button class="inst-btn" id="bellBtn" type="button" data-notr="1" hidden>🔔</button>
+      <button class="inst-btn" id="bellBtn" type="button" data-notr="1" aria-haspopup="dialog" hidden>🔔<i hidden></i></button>
       <button class="inst-btn" id="instBtn" type="button" hidden>📲 ثبّت التطبيق</button>
       <span class="role" id="roleTag" style="display:none"></span>
       <button class="out-btn" id="logoutBtn" type="button" style="display:none" title="Log out">⎋ خروج</button>
@@ -1200,6 +1213,7 @@ select.qs{background:var(--surface2);border:1px solid var(--line2);color:var(--t
 <button class="upd" id="updBar" type="button" hidden>✨ نسخة جديدة متاحة — اضغط للتحديث</button>
 <div class="inst" id="instBox" hidden data-notr="1"></div>
 <div class="inst" id="pushBox" hidden data-notr="1"></div>
+<div class="ib" id="inbox" hidden data-notr="1"></div>
 <div class="inst" id="pdfBox" hidden data-notr="1"></div>
 <div class="wa" id="wa"><div class="wa-h"><b id="waTitle">أرسل للفريق عبر واتساب</b><button type="button" class="wa-x" id="waClose">✕</button></div><div class="wa-sub" id="waSub"></div><div class="wa-list" id="waList"></div><button type="button" class="wa-copy" id="waCopy">📋 انسخ الرسالة (لمجموعة واتساب)</button><div class="wa-note">يفتح واتساب والرسالة جاهزة — فقط اضغط Send.</div></div>
 <div class="gate" id="gate"><button class="theme-btn" type="button" aria-label="Theme"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><span class="th-name"></span></button><button class="lang-btn" type="button">English</button><form class="box" id="gateForm" autocomplete="off">
@@ -1643,7 +1657,7 @@ async function api(action,extra={}){
 }
 function applyRes(res){
   items=res.items||[]; PAYOUTS=res.payouts||[]; TEAM=res.team||[]; PEOPLE=res.people||[]; EXP=res.expenses||[]; SUBS=res.subs||[]; CLIENTS=res.clients||CLIENTS; ICS_KEY=res.icsKey||ICS_KEY; NOTES=res.notes||NOTES; MY_ICS=res.myIcs||MY_ICS; if(res.quotes){ QUOTES=res.quotes.filter(q=>q.id!=="pricelist"); const pl=res.quotes.find(q=>q.id==="pricelist"); if(pl&&Array.isArray(pl.sections)) PL=pl; } BUD=res.budget||[]; {const allS=res.spend||[]; SPEND=allS.filter(x=>!/^(in_|sv_|tr_)/.test(x.cat)); EXTRA=allS.filter(x=>/^in_/.test(x.cat)); SAVE=allS.filter(x=>/^sv_/.test(x.cat)); TRANS=allS.filter(x=>/^tr_/.test(x.cat));} PHONES=res.phones||{};
-  ME=res.me||ME; if(res.pushKey) PUSHKEY=res.pushKey;
+  ME=res.me||ME; if(res.pushKey) PUSHKEY=res.pushKey; if(res.inbox) INBOX=res.inbox;
   if(res.role!==ROLE){ ROLE=res.role;
     document.body.classList.toggle("team",ROLE!=="owner");
     document.body.classList.toggle("member",ROLE==="member");
@@ -1652,9 +1666,15 @@ function applyRes(res){
   renderAll(); pushOpen();
 }
 // --- a tapped notification opens its project
-let PUSHKEY="", OPENP=/^#p=./.test(location.hash)?decodeURIComponent(location.hash.slice(3)):"", pushSync=()=>{};
-function pushOpen(){ pushSync(); if(!OPENP) return; const p=items.find(x=>String(x.id)===OPENP); if(!p||$("#ov").classList.contains("show")) return;
-  OPENP=""; history.replaceState(null,"",location.pathname+location.search); openModal(p); }
+let PUSHKEY="", INBOX=[], OPENP="", OPENS="", OPENN="", pushSync=()=>{}, ibPaint=()=>{}, ibRead=()=>{};
+// "#p=<project>&s=chat|dlv&n=<notification>" or "#<page>&n=<notification>"
+function takeHash(h){ const [a,...r]=String(h||"").replace(/^#/,"").split("&"), q={}; r.forEach(x=>{ const i=x.indexOf("="); q[x.slice(0,i)]=x.slice(i+1); });
+  if(/^p=./.test(a)){ OPENP=decodeURIComponent(a.slice(2)); OPENS=q.s||""; } if(q.n) OPENN=q.n; return a; }
+if(/^#p=.|&n=/.test(location.hash)){ const a=takeHash(location.hash); if(!OPENP) history.replaceState(null,"",location.pathname+location.search+(a?"#"+a:"")); }
+function pushOpen(){ pushSync(); ibPaint(); if(OPENN){ const n=OPENN; OPENN=""; ibRead(n); } if(!OPENP) return; const p=items.find(x=>String(x.id)===OPENP); if(!p||$("#ov").classList.contains("show")) return;
+  const s=OPENS; OPENP=OPENS=""; history.replaceState(null,"",location.pathname+location.search); openModal(p);
+  // go to the thing itself: the comments or the delivery
+  setTimeout(()=>{ if(!$("#ov").classList.contains("show")) return; if(document.activeElement) document.activeElement.blur(); const b=$(({chat:"#cbChat",rev:"#cbRev",dlv:"#dlvBox"})[s]||"#mTitle"); if(!b||b.hidden||!s){ $("#ov").scrollTop=0; return; } b.scrollIntoView({block:b.offsetHeight>innerHeight*.8?"start":"center"}); b.classList.remove("hit"); void b.offsetWidth; b.classList.add("hit"); setTimeout(()=>b.classList.remove("hit"),2300); },110); }
 // --- subscriptions page (owner)
 let SUBS=[];
 // --- WhatsApp: open a ready message to whoever was assigned
@@ -2374,12 +2394,12 @@ function renderCollab(p){ const box=$("#cbBox"); if(!box) return; box.hidden=!p;
     <div class="cb-sec"><div class="cb-h">☑️ ${L("خطوات الشغل","Checklist")} <span class="t-sub">${done}/${its.length}</span></div>
       <div class="cb-ck">${its.map((t,i)=>`<label><input type="checkbox" data-ck="${i}"${ck.includes(t)?" checked":""}${isAs||canRv?"":" disabled"}> <span>${esc(t)}</span></label>`).join("")}</div>
       ${ROLE!=="owner"?"":`<div class="t-sub" style="margin-top:4px">${L("الخطوات بتتسحب من سطور البريف اللي بتبدأ بـ - أو •","Steps come from brief lines starting with - or •")}</div>`}</div>
-    <div class="cb-sec"><div class="cb-h">🎬 ${L("المراجعة","Review")} <span class="cb-rev ${used>=mx?"over":""}">${L("التعديلات","Revisions")}: ${used}/${ROLE==="member"?mx:`<input id="cbRevMax" type="number" min="0" value="${esc(p.revMax===""||p.revMax==null?2:p.revMax)}">`}</span></div>
+    <div class="cb-sec" id="cbRev"><div class="cb-h">🎬 ${L("المراجعة","Review")} <span class="cb-rev ${used>=mx?"over":""}">${L("التعديلات","Revisions")}: ${used}/${ROLE==="member"?mx:`<input id="cbRevMax" type="number" min="0" value="${esc(p.revMax===""||p.revMax==null?2:p.revMax)}">`}</span></div>
       ${used>=mx?`<div class="t-sub" style="color:var(--amber)">${L("تم استهلاك التعديلات المجانية — أي تعديل زيادة بتكلفة إضافية.","Free revisions used up — any extra revision is charged.")}</div>`:""}
       ${rvState}
       ${isAs&&p.rv!=="lead"&&p.rv!=="owner"&&!isDone(p)?`<div class="cb-sub"><input id="cbLink" dir="ltr" placeholder="${L("لينك النسخة للمراجعة (Drive / Frame.io…)","Link to the version (Drive / Frame.io…)")}" value="${esc(p.rvLink||"")}"><input id="cbRvNote" placeholder="${L("ملاحظة (اختياري)","Note (optional)")}"><button type="button" class="btn primary sm" id="cbSubmit">🚀 ${L("جاهز للمراجعة","Ready for review")}</button></div>`:""}
       ${canApprove?`<div class="cb-sub"><input id="cbRvTxt" placeholder="${L("ملاحظاتك (للتعديلات)","Your notes (for changes)")}"><button type="button" class="btn primary sm" id="cbOk">✓ ${L("موافقة","Approve")}</button><button type="button" class="btn ghost sm bad" id="cbBack">↩ ${L("رجّعه بتعديلات","Send back with changes")}</button></div>`:""}</div>
-    <div class="cb-sec"><div class="cb-h">💬 ${L("التعليقات","Comments")} <span class="t-sub">${ns.filter(n=>n.kind==="note"||n.kind==="rev").length}</span></div>
+    <div class="cb-sec" id="cbChat"><div class="cb-h">💬 ${L("التعليقات","Comments")} <span class="t-sub">${ns.filter(n=>n.kind==="note"||n.kind==="rev").length}</span></div>
       <div class="cb-ns">${ns.length?ns.map(n=>`<div class="cb-n ${n.by===ME?"me":""} k-${esc(n.kind)}"><div class="cb-nh"><b>${esc(n.by)}</b>${n.kind==="rev"?` <span class="rv-b late">${L("طلب تعديل","Revision")}</span>`:n.kind==="review"?` <span class="rv-b soon">${L("أُرسل للمراجعة","Sent for review")}</span>`:n.kind==="ok"?` <span class="rv-b ok">${L("موافقة","Approved")}</span>`:n.kind==="back"?` <span class="rv-b late">${L("رجع بتعديلات","Sent back")}</span>`:""}<span class="t-sub" dir="ltr">${new Date(n.at).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</span>${n.by===ME||ROLE==="owner"?`<button type="button" class="prl-x" data-ndel="${esc(n.id)}">✕</button>`:""}</div><div class="cb-nt">${linkify(n.text)}</div></div>`).join(""):`<div class="t-sub">${L("لا توجد تعليقات بعد.","No comments yet.")}</div>`}</div>
       <div class="cb-add"><textarea id="cbNote" rows="2" dir="auto" placeholder="${L("اكتب تعليق أو سؤال…","Write a comment or question…")}"></textarea>
         <div class="cb-act">${canRv?`<label class="cb-revck"><input type="checkbox" id="cbIsRev"> ${L("طلب تعديل (يُحسب من التعديلات)","Revision request (counts)")}</label>`:""}<button type="button" class="btn primary sm" id="cbSend">${L("إرسال","Send")}</button></div></div></div>`;
@@ -3030,7 +3050,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
     box.innerHTML=`<div class="inst-c"><img src="/projects/app/icon-192.png" alt="" width="64" height="64"><b>${L("ثبّت تطبيق Remotion","Install the Remotion app")}</b><ol>${st.map(x=>`<li>${x}</li>`).join("")}</ol><div class="t-sub">${L("سيطلب منك الرمز السري مرة واحدة عند أول فتح.","It asks for your PIN once, the first time you open it.")}</div><button type="button" class="btn primary sm">${L("تمام","OK")}</button></div>`; box.hidden=false; };
   box.addEventListener("click",e=>{ if(e.target===box||e.target.closest("button")) box.hidden=true; });
   // app shortcuts when the app is already open
-  window.addEventListener("hashchange",()=>{ const v=location.hash.slice(1); if(/^p=./.test(v)){ OPENP=decodeURIComponent(v.slice(2)); if(ROLE) pushOpen(); return; } if(ROLE&&["subs","budget","team","plan","report","clients","cal","stats","quotes","prices","site","mine","load"].includes(v)) setView(v); });
+  window.addEventListener("hashchange",()=>{ const v=location.hash.slice(1); if(/^p=./.test(v)){ takeHash(v); if(ROLE) pushOpen(); return; } if(ROLE&&["subs","budget","team","plan","report","clients","cal","stats","quotes","prices","site","mine","load"].includes(v)) setView(v); });
   // an app can stay open for days: offer a reload when the site has a newer version
   const mine=Date.parse(document.lastModified); let last=Date.now();
   document.addEventListener("visibilitychange",()=>{ if(document.visibilityState!=="visible"||Date.now()-last<6e5) return; last=Date.now();
@@ -3048,7 +3068,7 @@ let pushOff=async()=>{};
   const isOn=()=>can&&perm()==="granted"&&!!load("rm_push"), mark=s=>[s.endpoint,ME,LANG].join("|");
   const key=()=>Uint8Array.from(atob(PUSHKEY.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
   const same=s=>{ const a=s.options&&s.options.applicationServerKey; if(!a) return true; const x=new Uint8Array(a), y=key(); return x.length===y.length&&x.every((v,i)=>v===y[i]); };
-  function paint(){ const on=isOn(), usable=PUSHKEY&&(can||(ios&&!alone)); bell.hidden=!usable; bell.classList.toggle("off",!on); bell.title=L("الإشعارات","Notifications"); bell.setAttribute("aria-label",bell.title);
+  function paint(){ const on=isOn(), usable=PUSHKEY&&(can||(ios&&!alone)); bell.hidden=!ROLE; bell.title=L("الإشعارات","Notifications"); bell.setAttribute("aria-label",bell.title);
     ask.hidden=!(usable&&can&&!on&&perm()!=="denied"&&!load("rm_push_no"));
     if(!ask.hidden&&!ask.innerHTML) ask.innerHTML=`<span>🔔 ${L("فعّل الإشعارات لتصلك المراجعات والتعليقات والمواعيد أولًا بأول.","Turn on notifications to hear about reviews, comments and deadlines right away.")}</span><button type="button" class="btn primary sm" data-pu="on">${L("تفعيل","Turn on")}</button><button type="button" class="mini" data-pu="no">${L("ليس الآن","Not now")}</button>`; }
   async function subscribe(){ const r=await reg(); let s=await r.pushManager.getSubscription(); if(s&&!same(s)){ await s.unsubscribe(); s=null; }
@@ -3077,9 +3097,35 @@ let pushOff=async()=>{};
     if(k==="on") on(b); if(k==="x") box.hidden=true; if(k==="no"){ store("rm_push_no","1"); paint(); } if(k==="inst"){ box.hidden=true; $("#instBtn").click(); }
     if(k==="test"){ wait(b); test().catch(()=>dlg(L("لا يوجد اتصال، حاول مرة أخرى","No connection, try again"),"bad")); }
     if(k==="off"){ wait(b); pushOff().catch(()=>{}).then(()=>{ store("rm_push_no","1"); paint(); box.hidden=true; toast(L("تم إيقاف الإشعارات","Notifications turned off")); }); } };
-  box.addEventListener("click",act); ask.addEventListener("click",act); bell.onclick=()=>dlg();
-  if(can) navigator.serviceWorker.addEventListener("message",e=>{ const h=e.data&&e.data.open; if(h===undefined) return; if(/^#p=./.test(h)) OPENP=decodeURIComponent(h.slice(3)); else if(h) location.hash=h; refresh(); });
-  const clear=()=>{ if(document.visibilityState==="visible"&&navigator.clearAppBadge) navigator.clearAppBadge().catch(()=>{}); if(ROLE) paint(); }; document.addEventListener("visibilitychange",clear); clear();
+  box.addEventListener("click",act); ask.addEventListener("click",act);
+  // ----- the list behind the bell -----
+  const ib=$("#inbox"), num=bell.querySelector("i"), ST={}, st=x=>Math.max(x.st,ST[x.id]||0), say=b=>call({action:"inbox",...b}).then(r=>{ if(r.ok&&r.inbox){ INBOX=r.inbox; ibPaint(); } }).catch(e=>console.log(e));
+  let shown="";
+  ibRead=(id,quiet)=>{ if(ST[id]===2) return; ST[id]=2; ibPaint(); say({act:"read",id}); };
+  const when=t=>{ const d=new Date(t), n=new Date(), day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(), k=Math.round((day(n)-day(d))/864e5), m=Math.floor((n-d)/6e4), lc=LANG==="en"?"en-GB":"ar-EG-u-nu-latn";
+    return { g:k<=0?L("اليوم","Today"):k===1?L("أمس","Yesterday"):L("سابقًا","Earlier"), w:m<1?L("الآن","Now"):m<60?L(`قبل ${m} د`,`${m} min`):k<=1?d.toLocaleTimeString(lc,{hour:"numeric",minute:"2-digit"}):d.toLocaleDateString(lc,{day:"numeric",month:"short"}) }; };
+  function list(){ const l=INBOX.slice().sort((a,b)=>b.at-a.at); let g="";
+    const rows=l.map(x=>{ const t=(LANG==="en"?x.en:x.ar)||["",""], m=/^(\p{Extended_Pictographic}\uFE0F?)\s*(.*)$/su.exec(t[0]||"")||["","🔔",t[0]||""], w=when(x.at), h=w.g!==g?`<div class="ib-d">${g=w.g}</div>`:"";
+      return `${h}<button type="button" class="ib-i${st(x)<2?" un":""}" data-ib="${esc(x.id)}"><span class="e" aria-hidden="true">${m[1]}</span><span class="t"><bdi>${esc(m[2])}</bdi></span><span class="w">${w.w}</span>${t[1]?`<span class="b"><bdi>${esc(t[1])}</bdi></span>`:""}</button>`; }).join("");
+    const on=isOn(), html=`<div class="ib-h"><b>${L("الإشعارات","Notifications")}</b><button type="button" class="mini" data-ib-all ${l.some(x=>st(x)<2)?"":"hidden"}>${L("تعليم الكل كمقروء","Mark all as read")}</button></div>
+      <div class="ib-l">${rows||`<div class="ib-e">${L("لا توجد إشعارات بعد.<br>كل ما يخص مشاريعك سيظهر هنا.","No notifications yet.<br>Everything about your projects will show up here.")}</div>`}</div>
+      ${PUSHKEY&&(can||(ios&&!alone))?`<div class="ib-f"><span>${on?L("إشعارات هذا الجهاز مفعّلة","On for this device"):L("إشعارات هذا الجهاز متوقفة","Off for this device")}</span><button type="button" class="${on?"mini":"btn primary sm"}" data-ib-set>${on?L("الإعدادات","Settings"):L("تفعيل","Turn on")}</button></div>`:""}`;
+    if(html===shown) return; const y=(ib.querySelector(".ib-l")||{}).scrollTop||0; shown=html; ib.innerHTML=`<div class="ib-c" role="dialog" aria-label="${L("الإشعارات","Notifications")}">${html}</div>`; ib.querySelector(".ib-l").scrollTop=y; place(); }
+  function place(){ const c=ib.querySelector(".ib-c"); if(!c||ib.hidden) return; const r=bell.getBoundingClientRect(), w=c.offsetWidth; c.style.top=r.bottom+10+"px"; c.style.left=Math.max(12,Math.min(innerWidth-w-12,document.documentElement.dir==="rtl"?r.left:r.right-w))+"px"; }
+  const shut=()=>{ if(ib.hidden) return; ib.hidden=true; ib.innerHTML=shown=""; bell.setAttribute("aria-expanded","false"); };
+  ibPaint=()=>{ const n=INBOX.filter(x=>st(x)===0).length; num.hidden=!n; num.textContent=n>99?"99+":n; bell.setAttribute("aria-label",L("الإشعارات","Notifications")+(n?` (${n})`:"")); if(!ib.hidden) list();
+    if(document.visibilityState==="visible"&&navigator.setAppBadge) (n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{}); };
+  bell.onclick=()=>{ if(!ib.hidden) return shut(); ib.hidden=false; bell.setAttribute("aria-expanded","true"); list();
+    if(INBOX.some(x=>st(x)===0)){ INBOX.forEach(x=>{ if(!st(x)) ST[x.id]=1; }); ibPaint(); say({act:"seen"}); }
+    if(can&&isOn()) reg().then(r=>r.getNotifications()).then(l=>l.forEach(x=>x.close())).catch(()=>{}); };
+  ib.addEventListener("click",e=>{ if(e.target===ib) return shut(); if(e.target.closest("[data-ib-set]")){ shut(); return dlg(); }
+    if(e.target.closest("[data-ib-all]")){ INBOX.forEach(x=>ST[x.id]=2); ibPaint(); say({act:"all"}); return; }
+    const b=e.target.closest("[data-ib]"); if(!b) return; const x=INBOX.find(y=>y.id===b.dataset.ib); if(!x) return; shut(); ibRead(x.id); goto((x.url||"").split("#")[1]||"",x.sec); });
+  // straight to what the notification is about
+  function goto(h,sec){ if(/^p=./.test(h)){ takeHash(h); OPENS=sec||""; if(!items.some(p=>String(p.id)===OPENP)){ OPENP=OPENS=""; toast(L("هذا المشروع لم يعد موجودًا","This project is no longer here")); return; } pushOpen(); } else setView(h||"proj"); }
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!ib.hidden){ shut(); bell.focus(); } }); addEventListener("resize",place); addEventListener("scroll",()=>{ if(!ib.hidden&&innerWidth>600) place(); },{passive:true});
+  if(can) navigator.serviceWorker.addEventListener("message",e=>{ const h=e.data&&e.data.open; if(h===undefined) return; shut(); const a=takeHash(h); if(!/^p=./.test(a)&&a&&ROLE) setView(a); refresh(); });
+  const clear=()=>{ if(ROLE){ paint(); ibPaint(); } }; document.addEventListener("visibilitychange",clear); clear();
   pushSync();
 })();
 </script>

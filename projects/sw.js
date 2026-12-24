@@ -22,13 +22,15 @@ self.addEventListener('fetch', e => {
 // ---- notifications ----
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data.json(); } catch (x) {}
-  const ar = d.lang !== 'en', o = { body: d.body || '', icon: '/projects/app/icon-192.png', badge: '/projects/app/badge-96.png', data: { url: String(d.url || '/projects/') }, lang: ar ? 'ar' : 'en', dir: ar ? 'rtl' : 'ltr' };
+  const ar = d.lang !== 'en', o = { body: d.body || '', icon: '/projects/app/icon-192.png', badge: '/projects/app/badge-96.png', data: { url: String(d.url || '/projects/'), sec: String(d.sec || ''), nid: String(d.nid || '') }, lang: ar ? 'ar' : 'en', dir: ar ? 'rtl' : 'ltr' };
   if (d.tag) { o.tag = d.tag; o.renotify = true; }
   e.waitUntil(self.registration.showNotification(d.title || 'Remotion', o).then(() => self.registration.getNotifications()).then(l => navigator.setAppBadge && navigator.setAppBadge(l.length || 1)).catch(() => {}));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const u = new URL((e.notification.data || {}).url || '/projects/', self.location.origin), url = u.origin === self.location.origin && u.pathname.startsWith('/projects/') ? u.href : self.location.origin + '/projects/';
+  const d = e.notification.data || {}, u = new URL(d.url || '/projects/', self.location.origin), ok = u.origin === self.location.origin && u.pathname.startsWith('/projects/');
+  if (ok && (d.sec || d.nid)) u.hash = (u.hash || '#') + (d.sec ? '&s=' + d.sec : '') + (d.nid ? '&n=' + d.nid : '');   // which part of the project, and which line of the list
+  const url = ok ? u.href : self.location.origin + '/projects/';
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => {
     const w = l.find(c => { const x = new URL(c.url); return x.pathname.startsWith('/projects/') && !x.searchParams.has('c'); });
     if (!w) return self.clients.openWindow(url);
