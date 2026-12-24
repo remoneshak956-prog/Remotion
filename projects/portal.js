@@ -28,7 +28,7 @@ html[lang=ar] #portal.cine{font-family:"IBM Plex Sans Arabic","Poppins",sans-ser
 .cn-pic img{animation:cnpush 14s ease-out both}@keyframes cnpush{from{transform:scale(1.09)}to{transform:scale(1)}}
 .cn-pic video{opacity:0;transition:opacity .9s}.cn-pic video.on{opacity:1}
 .cn-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#050507 0%,rgba(5,5,7,.62) 30%,rgba(5,5,7,.05) 62%,rgba(5,5,7,.5) 100%)}
-.cn-copy{padding:120px var(--pad) clamp(26px,5vh,56px);display:flex;flex-direction:column;gap:16px;max-width:min(980px,100%);min-width:0}
+.cn-copy{padding:120px var(--pad) clamp(26px,5vh,56px);display:flex;flex-direction:column;gap:16px;max-width:min(calc(var(--pad)*2 + 980px),100%);min-width:0}
 .cn-hey{font-size:clamp(14px,1.3vw,17px);color:var(--mute)}.cn-hey b{color:var(--ink);font-weight:600}
 .cn-h1{font-size:clamp(36px,6.4vw,92px);line-height:1.04;font-weight:600;letter-spacing:-.028em;text-wrap:balance;overflow-wrap:anywhere;max-width:12ch;min-height:1.04em}
 .cn-h1.long{font-size:clamp(30px,4.7vw,66px);max-width:16ch}html[lang=ar] .cn-h1:not(.lat){letter-spacing:0;line-height:1.22}
@@ -131,6 +131,7 @@ html[dir=rtl] .cn-play{padding:13px 22px 13px 26px!important}
   .cn-stage{margin:0}.cn-scr{border-radius:0}.cn-pbot .cn-ghost span{display:none}.cn-pbot .cn-ghost{padding:12px!important}
   .cn-foot{flex-direction:column;align-items:flex-start}
 }
+@media(max-height:480px){.cn-copy{padding-top:74px;padding-bottom:16px;gap:9px}.cn-pick{margin-top:6px}}
 @media(prefers-reduced-motion:reduce){.cine *,.cine *::before,.cine *::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important}.cn-dot.on .f{animation:none!important;stroke-dashoffset:0}}
 `;
 

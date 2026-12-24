@@ -1923,7 +1923,7 @@ const PT_WM=`<span class="wm logo" aria-label="Remotion">Remoti<svg class="o" vi
 async function portalInit(t){
   document.title="Remotion — Client space"; const P=$("#portal");
   if(/[?&]v=2/.test(location.search)){   // the new screening room, shown only on preview links for now
-    try{ await new Promise((ok,no)=>{ const s=document.createElement("script"); s.src="/projects/portal.js?v=2"; s.onload=ok; s.onerror=no; document.head.appendChild(s); });
+    try{ await new Promise((ok,no)=>{ const s=document.createElement("script"); s.src="/projects/portal.js?v=3"; s.onload=ok; s.onerror=no; document.head.appendChild(s); });
       return RmPortal.start({token:t,API,L,LANG,setLang,root:P,isDone,stageOf,clean:rpTitle,wordmark:PT_WM}); }catch(e){ console.log(e); } }
   P.innerHTML=`<div class="pt-err">${L("… جارٍ التحميل","Loading…")}</div>`;
   try{ const r=await (await fetch(API,{method:"POST",credentials:"omit",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"portal",token:t})})).json();
