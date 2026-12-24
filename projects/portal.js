@@ -18,7 +18,11 @@ html[lang=ar] #portal.cine{font-family:"IBM Plex Sans Arabic","Poppins",sans-ser
 #portal.cine .wm{display:inline-flex;align-items:baseline;font-family:"Poppins",sans-serif;font-weight:600;color:#F4F6F9;letter-spacing:-.005em;line-height:1;direction:ltr}.cine .wm .o{width:.98em;height:.98em;margin:0 .03em 0 .07em;transform:translateY(.13em);flex:none}.cn-bar .wm{font-size:21px}.cn-bar .lang-btn,.cn-x{background:rgba(10,12,18,.42);border:1px solid var(--line);border-radius:99px;padding:7px 15px;font-size:12.5px;color:var(--ink);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 
 /* top: who, and where everything stands */
-.cn-top{position:relative;isolation:isolate;overflow:hidden;padding:clamp(120px,17vh,190px) var(--pad) clamp(34px,5vw,64px)}
+#cnPage{position:relative;isolation:isolate}#cnFilms,.cn-foot,.cn-mast,.cn-board,.cn-top>.cn-more{position:relative;z-index:1}
+/* the O travels with the page and draws itself, exactly as it does on myremotion.com */
+.cn-orbit{position:fixed;left:50%;top:50%;width:min(80vh,max(62vw,360px));aspect-ratio:1;pointer-events:none;z-index:0;overflow:visible;will-change:transform;transform:translate(-50%,-50%) rotate(-90deg)}
+.cn-orbit circle{fill:none}.cn-orbit .trk{stroke:rgba(255,255,255,.045);stroke-width:.35}.cn-orbit .arc{stroke:url(#cnG);stroke-width:5;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;opacity:.28}
+.cn-top{position:relative;overflow:hidden;padding:clamp(120px,17vh,190px) var(--pad) clamp(34px,5vw,64px)}
 .cn-back{position:absolute;inset:-12%;background-size:cover;background-position:center;filter:blur(46px) saturate(1.25) brightness(.5)}
 .cn-top .cn-back{z-index:-2;opacity:0;transition:opacity 1.6s;filter:blur(60px) saturate(1.3) brightness(.62)}.cn-top .cn-back.on{opacity:1}.cn-top::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#050507 2%,rgba(5,5,7,.55) 48%,rgba(5,5,7,.35))}
 .cn-mast{display:flex;justify-content:space-between;align-items:flex-end;gap:30px}.cn-mast>div:first-child{min-width:0}
@@ -77,9 +81,17 @@ button.cn-row{transition:background .25s}button.cn-row:hover .n{color:var(--c1)}
 .cn-card b{position:relative;font-weight:600;font-size:clamp(17px,12cqi,54px);line-height:1.12;letter-spacing:-.02em;overflow-wrap:anywhere;text-wrap:balance}
 .cn-card i{position:relative;font-style:normal;color:rgba(255,255,255,.62);font-size:clamp(11px,5cqi,16px);margin-top:6px}
 
-.cn-shelf{display:flex;gap:16px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;margin-inline:calc(var(--pad)*-1);padding-inline:var(--pad);scroll-snap-type:x proximity}.cn-shelf::-webkit-scrollbar{display:none}
-.cn-doc{flex:none;scroll-snap-align:start;scroll-margin-inline:var(--pad);width:min(290px,70vw)}.cn-doc .p{display:block;height:170px;border-radius:10px;background:#10141d center/contain no-repeat;border:1px solid var(--line);transition:border-color .3s}.cn-doc:hover .p{border-color:rgba(255,255,255,.4)}
-.cn-doc b{display:block;font-weight:500;font-size:14px;margin-top:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* one part per project: its name, then its films, then its storyboard and files */
+.cn-pj{--fw:clamp(190px,14.4vw,262px);--dh:calc(var(--fw)*1.08);display:grid;grid-template-columns:clamp(210px,17vw,330px) minmax(0,1fr);gap:0 clamp(28px,3.4vw,64px);border-top:2px solid rgba(255,255,255,.22);padding-top:26px}.cn-pj+.cn-pj{margin-top:clamp(56px,6vw,104px)}
+.cn-pj .cn-gh{border:0;padding:0}.cn-pj .cn-gh h3{font-size:clamp(22px,1.9vw,32px);line-height:1.25;-webkit-line-clamp:3}.cn-pj .cn-gh p{font-size:14.5px;margin-top:10px!important}.cn-pj .cn-gh p bdi{white-space:normal;margin-bottom:3px}.cn-pj .cn-gh .cn-dir{margin-top:14px;font-size:14.5px}
+.cn-pb{display:flex;flex-wrap:wrap;align-items:flex-start;gap:34px clamp(26px,2.6vw,48px);min-width:0}
+.cn-pf{display:flex;flex-wrap:wrap;gap:30px 18px;min-width:0}.cn-pf .cn-t{flex:none;width:var(--fw);max-width:100%}.cn-pf .cn-t.w{width:calc(var(--fw)*1.92)}
+.cn-docs{display:flex;flex-wrap:wrap;align-items:flex-start;gap:26px 18px;min-width:0;flex:1 1 calc(var(--fw)*1.92)}
+.cn-doc{width:min(100%,calc(var(--dh)*var(--r)));min-width:min(100%,190px)}.cn-doc .p{position:relative;display:block;width:min(100%,calc(var(--dh)*var(--r)));aspect-ratio:var(--r);border-radius:12px;overflow:hidden;background:#10141d;transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s}.cn-doc .p>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cn-doc .p::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
+@media(hover:hover){.cn-doc .p:hover{transform:translateY(-5px);box-shadow:0 30px 60px -28px rgba(14,148,234,.8)}}
+.cn-doc .cn-cap span{color:var(--mute)}
+.cn-sec>.cn-docs{--fw:clamp(190px,14.4vw,262px);--dh:calc(var(--fw)*1.08);margin-top:34px}
+@media(max-width:1100px){.cn-pj{display:block}.cn-pj .cn-gh{padding-bottom:22px}}
 .cn-empty{color:var(--mute)}.pt-err{color:var(--mute);text-align:center;padding:34vh 20px 0;font-size:16px}
 .cn-foot{margin-top:clamp(60px,9vw,120px);padding:34px var(--pad) calc(34px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:16px 30px;align-items:center;justify-content:space-between;color:var(--dim);font-size:13px}
 .cn-foot .wm{font-size:24px;color:var(--ink)}.cn-foot nav{display:flex;flex-wrap:wrap;gap:6px 22px;direction:ltr}.cn-foot nav a{color:var(--mute)}.cn-foot nav a:hover{color:var(--ink)}
@@ -116,6 +128,9 @@ button.cn-row{transition:background .25s}button.cn-row:hover .n{color:var(--c1)}
   .cn-t{--h:270px;max-width:none}.cn-t.w{flex-basis:100%}.cn-wall{gap:24px 12px}.cn-wall::after{flex:0 0 0}.cn-card svg{width:130%}
   .cn-stage{margin:0}.cn-scr{border-radius:0}.cn-pbot .cn-ghost span{display:none}.cn-pbot .cn-ghost{padding:12px!important}
   .cn-groups{--fw:100%;display:block}.cn-groups .cn-g{width:100%}.cn-groups .cn-g+.cn-g,.cn-groups+.cn-groups{margin-top:46px}.cn-gh{padding-bottom:14px}.cn-groups:not(.land) .cn-gh h3{-webkit-line-clamp:2}.cn-gh h3{font-size:18px}.cn-groups:not(.land) .cn-gi{grid-template-columns:repeat(2,minmax(0,1fr))}.cn-groups:not(.land) .many .cn-t.w{grid-column:1/-1}.cn-groups:not(.land) .one .cn-gi{display:block}.cn-groups:not(.land) .one .cn-t{display:grid;grid-template-columns:minmax(0,56%) minmax(0,1fr);gap:16px;align-items:end}.cn-groups:not(.land) .one .cn-cap{flex-direction:column;padding:0 0 4px}.cn-groups.land .cn-gi{grid-template-columns:minmax(0,1fr)}
+  .cn-pj+.cn-pj{margin-top:58px}.cn-pj{padding-top:18px}.cn-pb{display:block}.cn-pf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}.cn-pf .cn-t{width:auto}.cn-pf .cn-t.w{width:auto;grid-column:1/-1}
+  .cn-pf.solo{display:block}.cn-pf.solo .cn-t:not(.w){display:grid;grid-template-columns:minmax(0,56%) minmax(0,1fr);gap:16px;align-items:end}.cn-pf.solo .cn-t:not(.w) .cn-cap{flex-direction:column;padding:0 0 4px}
+  .cn-docs{margin-top:28px;--dh:230px;gap:24px 14px}
   .cn-foot{flex-direction:column;align-items:flex-start}
 }
 @media(max-height:480px){.cn-top{padding-top:84px}}
@@ -171,9 +186,22 @@ const start = o => {
   document.documentElement.classList.add("cine"); root.classList.add("cine");
   { const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); }
   const again = (() => { try { const k = "rm_in_" + o.token, v = sessionStorage.getItem(k); sessionStorage.setItem(k, "1"); return !!v; } catch (e) { return false; } })();
-  root.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="cnG" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1FE6EA"/><stop offset=".55" stop-color="#0E94EA"/><stop offset="1" stop-color="#055EF6"/></linearGradient></defs></svg><div id="cnPage"><header class="cn-top" id="cnTop"></header><div id="cnFilms"></div><footer class="cn-foot" id="cnFoot" hidden>${wm}<nav><a href="https://myremotion.com" target="_blank" rel="noopener">myremotion.com</a><a href="https://instagram.com/remotion2025" target="_blank" rel="noopener">@remotion2025</a><a href="mailto:remotioncreative@gmail.com">remotioncreative@gmail.com</a></nav></footer></div><div class="cn-in" id="cnIn">${ring()}<div class="cn-with" id="cnWith" hidden></div></div>`;
+  root.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="cnG" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1FE6EA"/><stop offset=".55" stop-color="#0E94EA"/><stop offset="1" stop-color="#055EF6"/></linearGradient></defs></svg><div id="cnPage"><svg class="cn-orbit" id="cnOrbit" viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="42"/><circle class="arc" cx="50" cy="50" r="42" pathLength="100"/></svg><header class="cn-top" id="cnTop"></header><div id="cnFilms"></div><footer class="cn-foot" id="cnFoot" hidden>${wm}<nav><a href="https://myremotion.com" target="_blank" rel="noopener">myremotion.com</a><a href="https://instagram.com/remotion2025" target="_blank" rel="noopener">@remotion2025</a><a href="mailto:remotioncreative@gmail.com">remotioncreative@gmail.com</a></nav></footer></div><div class="cn-in" id="cnIn">${ring()}<div class="cn-with" id="cnWith" hidden></div></div>`;
   const t0 = Date.now(), least = again || calm ? 300 : 2500, inn = $("#cnIn"); setTimeout(() => inn.isConnected && !inn.classList.contains("open") && inn.classList.add("wait"), 1900);
   const lens = () => { if (!inn.isConnected) return; inn.classList.remove("wait"); inn.classList.add("open"); setTimeout(() => inn.remove(), calm ? 60 : 1300); };
+
+  if (calm) $("#cnOrbit").remove(); else {
+    const orb = $("#cnOrbit"), arc = $("#cnOrbit .arc"), mid = (v, a, b) => v < a ? a : v > b ? b : v; let last = -1, room = 1;
+    const measure = () => { room = Math.max(1, document.documentElement.scrollHeight - innerHeight); last = -1; };
+    addEventListener("resize", measure); new ResizeObserver(measure).observe($("#cnPage")); measure();
+    (function frame() {
+      const y = scrollY;
+      if (y !== last) { last = y; const p = mid(y / room, 0, 1);
+        arc.style.strokeDashoffset = (100 - p * 100).toFixed(2); arc.style.opacity = Math.min(.28, p * 14).toFixed(3);
+        orb.style.transform = `translate3d(${(Math.sin(p * Math.PI * 3) * 30).toFixed(2)}vw,${(Math.cos(p * Math.PI * 2) * -7).toFixed(2)}vh,0) translate(-50%,-50%) rotate(${(p * 420 - 90).toFixed(1)}deg) scale(${(.86 + .3 * Math.sin(p * Math.PI)).toFixed(3)})`; }
+      requestAnimationFrame(frame);
+    })();
+  }
 
   /* ---------- data ---------- */
   let D = null, FILMS = [], DOCS = [];
@@ -181,9 +209,9 @@ const start = o => {
     const q = D.name, its = D.items || [], seen = {}; FILMS = []; DOCS = [];
     const order = its.slice().sort((a, b) => (+b.deliveredAt || 0) - (+a.deliveredAt || 0) || String(b.due || "").localeCompare(String(a.due || "")));
     order.forEach(p => { const list = (media && media[p.id]) || [], v = list.filter(x => x.k === "v"), name = clean(p, q);
-      p.label = name; p.films = [];
+      p.label = name; p.films = []; p.docs = [];
       v.forEach(x => { if (seen[x.i]) return; seen[x.i] = 1; const raw = String(x.n).replace(/\.\w+$/, ""), t = /^\d{1,4}$/.test(raw.trim()) ? L("فيديو", "Video") + " " + raw.trim() : /[0-9a-f]{8}[-_][0-9a-f]{4}|^(hf|img|vid|dsc|mvi|pxl|gx|screen)[ _-]?\d{4,}|^\d{8,}/i.test(raw) ? name + (v.length > 1 ? " " + (v.indexOf(x) + 1) : "") : nice(x.n); const f = { ...x, pid: p.id, title: v.length === 1 && !latin(name) ? name : t || name, proj: v.length === 1 && !latin(name) ? (p.name || "") : name, date: p.deliveredAt || p.due, done: isDone(p) }; p.films.push(f); FILMS.push(f); });
-      list.filter(x => x.k === "p" || x.k === "i").forEach(x => { if (!seen[x.i]) { seen[x.i] = 1; DOCS.push({ ...x, title: nice(x.n), proj: name }); } }); });
+      list.filter(x => x.k === "p" || x.k === "i").forEach(x => { if (!seen[x.i]) { seen[x.i] = 1; const d = { ...x, title: nice(x.n), proj: name, r: 16 / 9 }; p.docs.push(d); DOCS.push(d); } }); p.docs.sort((a, b) => (a.k === "p" ? 0 : 1) - (b.k === "p" ? 0 : 1)); });
   }
   const url = s => (String(s || "").match(/https?:\/\/\S+/) || [])[0];
   const dir = p => { const u = url(p.delivery); return u ? `<a class="cn-dir" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(L("ملفات Drive", "Drive folder") + " " + (p.label || ""))}">${I.dir}<bdi>${/\/folders\//.test(u) ? L("مجلد Drive", "Drive folder") : L("الملف على Drive", "File on Drive")}</bdi></a>` : ""; };
@@ -211,12 +239,16 @@ const start = o => {
   const GO = `<svg class="cn-go" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45"/><g transform="translate(27 26) scale(2)" color="#fff">${P}</g></svg>`, down = f => "https://drive.google.com/uc?export=download&id=" + encodeURIComponent(f.i);
   const wide = {}; let ensure = async () => {};
   function films(loading) {
-    const its = (D.items || []).slice().sort(byNew), one = [], sets = []; its.forEach(p => { if (p.films && p.films.length > 4) sets.push(p); else if (p.films && p.films.length) one.push(p); else if (url(p.delivery) && !loading) one.push({ ...p, films: [{ i: p.id, link: url(p.delivery), title: p.label || clean(p, D.name), proj: p.name || "", r: .8 }] }); });
+    const its = (D.items || []).slice().sort(byNew), one = [], sets = []; its.forEach(p => { if (p.films && p.films.length > 4) sets.push(p); else if (p.films && p.films.length || p.docs && p.docs.length) one.push(p); else if (url(p.delivery) && !loading) one.push({ ...p, films: [{ i: p.id, link: url(p.delivery), title: p.label || clean(p, D.name), proj: p.name || "", r: .8 }] }); });
     const group = p => { const n = p.films.length, ok = isDone(p); return `<article class="cn-g${n > 1 ? " many" : " one"}" style="--m:${n};--n:${p.films.reduce((s, f) => s + (f.r || .5625) / .5625, 0).toFixed(3)};--cols:${p.films.map(f => `minmax(0,${((f.r || .5625) * 10).toFixed(2)}fr)`).join(" ")}"><header class="cn-gh"><h3><bdi>${esc(p.label || clean(p, D.name))}</bdi></h3><p>${p.name ? `<bdi title="${esc(p.name)}">${esc(p.name)}</bdi>` : ""}${ok && p.deliveredAt ? day(p.deliveredAt) : p.stage === "review" ? L("بانتظار ملاحظاتك", "Waiting for your notes") : "&nbsp;"}</p>${dir(p) || `<span class="cn-dir">&nbsp;</span>`}</header><div class="cn-gi">${p.films.map(f => tile(f, p, true)).join("")}</div></article>`; };
+    const paper = x => `<div class="cn-doc" style="--r:${x.r.toFixed(4)}"><a class="p" href="https://drive.google.com/file/d/${esc(x.i)}/view" target="_blank" rel="noopener" aria-label="${esc(L("افتح", "Open") + " " + x.title)}">${x.src ? `<img src="${esc(x.src)}" alt="" decoding="async">` : card(x)}</a><div class="cn-cap"><div><b><bdi>${esc(x.title)}</bdi></b><span>${x.k === "p" ? L("ملف PDF", "PDF") : L("صورة", "Image")}</span></div>${x.x ? "" : `<a class="cn-dn" href="${down(x)}" target="_blank" rel="noopener" title="${L("تحميل", "Download")}" aria-label="${esc(L("تحميل", "Download") + " " + x.title)}">${I.down}</a>`}</div></div>`;
+    const papers = p => p.docs && p.docs.length ? `<div class="cn-docs">${p.docs.slice(0, 6).map(paper).join("")}${p.docs.length > 6 && url(p.delivery) ? `<a class="cn-dir" href="${esc(url(p.delivery))}" target="_blank" rel="noopener">${I.dir}<bdi>${L(`و${p.docs.length - 6} ملفات أخرى على Drive`, `${p.docs.length - 6} more on Drive`)}</bdi></a>` : ""}</div>` : "";
+    // a client who has storyboards and files: every project is a full part of its own, with its films and its files side by side
+    const part = p => { const ok = isDone(p); return `<article class="cn-pj"><header class="cn-gh"><h3><bdi>${esc(p.label || clean(p, D.name))}</bdi></h3><p>${p.name ? `<bdi>${esc(p.name)}</bdi>` : ""}${ok && p.deliveredAt ? day(p.deliveredAt) : p.stage === "review" ? L("بانتظار ملاحظاتك", "Waiting for your notes") : ""}</p>${dir(p)}</header><div class="cn-pb">${p.films.length ? `<div class="cn-pf${p.films.length === 1 ? " solo" : ""}">${p.films.map(f => tile(f, p, true)).join("")}</div>` : ""}${papers(p)}</div></article>`; };
+    const parts = one.some(p => p.docs && p.docs.length);
     const flat = p => p.films.every(f => (f.r || .56) > 1.1), tall = one.filter(p => !flat(p)), land = one.filter(flat), bands = [tall.length && `<div class="cn-groups">${tall.map(group).join("")}</div>`, land.length && `<div class="cn-groups land">${land.map(group).join("")}</div>`].filter(Boolean); if (land.length && tall.length && byNew(land[0], tall[0]) < 0) bands.reverse();
-    $("#cnFilms").innerHTML = `${one.length ? `<section class="cn-sec"><h2 class="cn-h2">${L("الفيديوهات", "Your films")}</h2>${bands.join("")}</section>` : loading ? `<section class="cn-sec"><h2 class="cn-h2">${L("الفيديوهات", "Your films")}</h2><p class="cn-empty">${L("نجهّز أفلامك للعرض…", "Getting your films ready…")}</p></section>` : ""}
-      ${sets.map(p => { const n = p.films.length, few = wide[p.id] ? p.films : p.films.slice(0, 12); return `<section class="cn-sec"><div class="cn-sech"><h2 class="cn-h2"><bdi>${esc(p.label)}</bdi></h2><p><bdi>${esc(p.name || "")}</bdi> · ${en ? `${n} videos` : word(n, "", "", "فيديوهات", "فيديو")}${isDone(p) && p.deliveredAt ? ` · ${day(p.deliveredAt)}` : ""}</p>${dir(p)}</div><div class="cn-set${flat(p) ? " land" : ""}">${few.map(f => tile(f, p, true)).join("")}</div>${few.length < n ? `<button type="button" class="cn-ghost cn-more" data-set="${esc(p.id)}">${L(`عرض كل الفيديوهات (${n})`, `Show all ${n} videos`)}</button>` : ""}</section>`; }).join("")}
-      ${DOCS.length ? `<section class="cn-sec"><h2 class="cn-h2">${L("من وراء الفيلم", "Behind the films")}</h2><div class="cn-shelf">${DOCS.map(x => `<a class="cn-doc" href="https://drive.google.com/file/d/${esc(x.i)}/view" target="_blank" rel="noopener"><span class="p" style="background-image:url('https://lh3.googleusercontent.com/d/${esc(x.i)}=w600')"></span><b><bdi>${esc(x.title)}</bdi></b></a>`).join("")}</div></section>` : ""}`;
+    $("#cnFilms").innerHTML = `${one.length ? `<section class="cn-sec"><h2 class="cn-h2">${parts ? L("مشاريعك", "Your projects") : L("الفيديوهات", "Your films")}</h2>${parts ? one.map(part).join("") : bands.join("")}</section>` : loading ? `<section class="cn-sec"><h2 class="cn-h2">${L("الفيديوهات", "Your films")}</h2><p class="cn-empty">${L("نجهّز أفلامك للعرض…", "Getting your films ready…")}</p></section>` : ""}
+      ${sets.map(p => { const n = p.films.length, few = wide[p.id] ? p.films : p.films.slice(0, 12); return `<section class="cn-sec"><div class="cn-sech"><h2 class="cn-h2"><bdi>${esc(p.label)}</bdi></h2><p><bdi>${esc(p.name || "")}</bdi> · ${en ? `${n} videos` : word(n, "", "", "فيديوهات", "فيديو")}${isDone(p) && p.deliveredAt ? ` · ${day(p.deliveredAt)}` : ""}</p>${dir(p)}</div><div class="cn-set${flat(p) ? " land" : ""}">${few.map(f => tile(f, p, true)).join("")}</div>${few.length < n ? `<button type="button" class="cn-ghost cn-more" data-set="${esc(p.id)}">${L(`عرض كل الفيديوهات (${n})`, `Show all ${n} videos`)}</button>` : ""}${papers(p)}</section>`; }).join("")}`;
     fit(); motion(); const a = its.flatMap(p => p.films || []).find(f => f.look && f.look.src), b = $("#cnAmb"); if (a && b) { b.style.backgroundImage = `url('${a.look.small || a.look.src}')`; b.classList.add("on"); }
   }
   const dl = f => f.x ? `<span class="cn-js">${L("للمشاهدة فقط الآن", "View only for now")}</span>` : `<a class="cn-ghost" href="${down(f)}" target="_blank" rel="noopener" aria-label="${L("تحميل", "Download")}">${I.down}<span>${L("تحميل", "Download")}</span></a>`;
@@ -263,7 +295,7 @@ const start = o => {
     document.title = D.name + " × Remotion"; $("#cnFoot").hidden = false; if (url(D.drive)) $("#cnFoot nav").insertAdjacentHTML("beforeend", `<a href="${esc(url(D.drive))}" target="_blank" rel="noopener"><bdi>${L("كل الملفات على Drive", "All files on Drive")}</bdi></a>`); const w = $("#cnWith"); if (w && !again) { w.innerHTML = `<bdi>${esc(D.name)}</bdi><span>×</span><b style="font-weight:600">Remotion</b>`; w.hidden = false; }
     const settle = f => { if (!f.look) { f.late = true; f.look = { src: "", c: [14, 100, 190] }; f.r = f.w && f.h ? f.w / f.h : 9 / 16; f.col = "14,110,220"; } };
     ensure = async list => { const jobs = list.filter(f => !f.look).map(f => { const j = pic(f).catch(() => 0); f.job = j; return j; }); await Promise.race([Promise.all(jobs), sleep(6000)]); list.forEach(f => { if (f.look) return; settle(f); const keep = f.look; f.job.then(() => { if (f.look === keep) return; let t = 0; clearTimeout(ensure.t); ensure.t = setTimeout(() => { if (!(PL && PL.classList.contains("on"))) { t = scrollY; films(); scrollTo(0, t); } }, 400); }); }); };
-    const draw = async m => { build(m); page(); await ensure(D.items.flatMap(p => (p.films || []).length > 4 ? p.films.slice(0, 12) : p.films || [])); films(); shown = JSON.stringify(m); };
+    const draw = async m => { build(m); page(); await Promise.race([Promise.all(DOCS.map(async x => { const v = await look("https://lh3.googleusercontent.com/d/" + x.i + "=w1000"); if (v) { x.src = v.src; x.r = Math.min(2.4, Math.max(.6, v.w / v.h)); } })), sleep(6000)]); await ensure(D.items.flatMap(p => (p.films || []).length > 4 ? p.films.slice(0, 12) : p.films || [])); films(); shown = JSON.stringify(m); };
     build(old); page(); films(true); const first = old ? draw(old) : null; await sleep(Math.max(0, least - (Date.now() - t0))); lens(); turnDials(); await first;
     const now = await media; if (now && JSON.stringify(now) !== shown) { while (PL && PL.classList.contains("on")) await sleep(500); const y = scrollY; await draw(now); scrollTo(0, y); } else if (!now && !old) films();
   })();
