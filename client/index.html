@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#050507">
+<title>Remotion — Client space</title>
+<meta property="og:title" content="Remotion — Client space">
+<meta property="og:description" content="Your projects and films with Remotion">
+<meta property="og:image" content="https://myremotion.com/og-remotion.png">
+<link rel="icon" type="image/png" href="/projects/app/favicon-48.png">
+<link rel="apple-touch-icon" href="/projects/app/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap">
+<style>html,body{margin:0;background:#050507}</style>
+<script>var LANG=(function(){try{var s=localStorage.getItem("rm_lang");if(s)return s}catch(e){}return /^ar/i.test(navigator.language||"")?"ar":"en"})();if(LANG==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr"}</script>
+</head>
+<body>
+<div id="portal"></div>
+<noscript><p style="color:#fff;text-align:center;padding:30vh 20px;font-family:sans-serif">Please turn on JavaScript to see your projects.</p></noscript>
+<script src="/projects/portal.js?v=4"></script>
+<script>
+RmPortal.start({
+  token:new URLSearchParams(location.search).get("c")||"", root:document.getElementById("portal"), LANG:LANG,
+  API:"https://script.google.com/macros/s/AKfycbyzxQCqbSbSgjYGAIB3fTqUBvHbWxZ57qNFPkbI8qLP-8M6_kcasjJjkkYVHc8pTKlsHA/exec",
+  L:function(ar,en){return LANG==="en"?en:ar}, setLang:function(l){try{localStorage.setItem("rm_lang",l)}catch(e){}location.reload()},
+  isDone:function(p){return p.stage==="done"},
+  stageOf:function(k){return ({brief:{ar:"البريف والاتفاق",en:"Brief"},script:{ar:"السكريبت والفكرة",en:"Script"},pre:{ar:"التحضير والستوري بورد",en:"Storyboard"},prod:{ar:"الإنتاج والتوليد",en:"Production"},edit:{ar:"المونتاج",en:"Editing"},review:{ar:"مراجعة العميل",en:"Review"},done:{ar:"تم التسليم",en:"Delivered"},hold:{ar:"متوقف مؤقتًا",en:"On hold"}})[k]||{ar:"البريف",en:"Brief"}},
+  clean:function(p,q){if(p.title)return String(p.title).trim();var c=String(p.client||""),i=c.toLowerCase().indexOf(q.toLowerCase());return (i>=0?c.slice(0,i)+" "+c.slice(i+q.length):c).replace(/^[\s"“”«»()\-—–:·]+|[\s"“”«»()\-—–:·]+$/g,"").trim()||p.name||c},
+  wordmark:'<span class="wm" aria-label="Remotion">Remoti<svg class="o" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40.3" fill="none" stroke="url(#cnG)" stroke-width="19.4"/></svg>n</span>'
+});
+</script>
+</body>
+</html>
