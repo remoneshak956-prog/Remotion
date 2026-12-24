@@ -1894,7 +1894,7 @@ function renderClients(){ if(ROLE!=="owner"||!$("#cpBody")) return;
   $("#cpBody").innerHTML=CLIENTS.length?CLIENTS.map(c=>{ const n=items.filter(p=>String(p.client||"").toLowerCase().includes(c.name.toLowerCase())).length;
     return `<tr><td><b>${esc(c.name)}</b></td><td>${n}</td><td>${c.drive?`<a href="${esc(c.drive)}" target="_blank" rel="noopener">📁 فتح</a>`:"—"}</td>
       <td><span class="cp-link" dir="ltr">${esc(cpUrl(c.token))}</span></td>
-      <td style="white-space:nowrap"><button class="mini" data-cpcopy="${esc(c.token)}">📋 نسخ</button> <a class="mini" href="${esc(cpUrl(c.token))}" target="_blank" rel="noopener">👁 افتح</a> <button class="mini" data-cpwa="${esc(c.token)}">📲 واتساب</button> <button class="mini" data-cpedit="${esc(c.token)}">تعديل</button> <button class="mini bad" data-cpdel="${esc(c.token)}">مسح</button></td></tr>`; }).join("")
+      <td style="white-space:nowrap"><button class="mini" data-cpcopy="${esc(c.token)}">📋 نسخ</button> <a class="mini" href="${esc(cpUrl(c.token))}" target="_blank" rel="noopener">👁 افتح</a> <button class="mini" data-cpwa="${esc(c.token)}">📲 واتساب</button> <a class="mini" data-notr="1" href="${esc(cpUrl(c.token))}&v=2" target="_blank" rel="noopener">🎬 ${L("الشكل الجديد","New look")}</a> <button class="mini" data-notr="1" data-cpprev="${esc(c.token)}">🎞 ${L("الأغلفة","Covers")}</button> <button class="mini" data-cpedit="${esc(c.token)}">تعديل</button> <button class="mini bad" data-cpdel="${esc(c.token)}">مسح</button></td></tr>`; }).join("")
     :`<tr><td colspan="5" style="color:var(--dim)">${L('لا توجد روابط بعد — اكتب اسم العميل في الأعلى واضغط "أنشئ رابطًا".','No links yet — type a client name above and tap “Create link”.')}</td></tr>`;
 }
 function cpReset(){ cpEditing=null; $("#cpForm").reset(); $("#cpCancel").style.display="none"; $("#cpAdd").textContent="🔗 أنشئ رابطًا"; }
@@ -1909,6 +1909,8 @@ $("#cpForm").addEventListener("submit",e=>{ e.preventDefault(); const name=$("#c
   (async()=>{ try{ await api("client_save",{client:c}); for(const p of ren) await api("save",{item:p}); }catch(e){ if(!/PIN|FORBIDDEN/.test(String(e&&e.message))) toast("فشل الحفظ — حاول مرة أخرى"); refresh(); } })(); });
 $("#cpBody").addEventListener("click",async e=>{ const b=e.target.closest("button"); if(!b) return;
   if(b.dataset.cpcopy){ const u=cpUrl(b.dataset.cpcopy); try{ await navigator.clipboard.writeText(u); toast("تم النسخ ✓"); }catch{ prompt("",u); } }
+  if(b.dataset.cpprev){ const c=CLIENTS.find(x=>x.token===b.dataset.cpprev); if(!c) return;
+    try{ if(!window.RmPrev) await new Promise((ok,no)=>{ const s=document.createElement("script"); s.src="/projects/previews.js?v=1"; s.onload=ok; s.onerror=no; document.head.appendChild(s); }); RmPrev.open({L,esc,call,client:c,items,thumb:i=>"https://lh3.googleusercontent.com/d/"+i+"=w200"}); }catch(e){ toast(L("تعذّر الاتصال، حاول مرة أخرى","No connection, try again")); } }
   if(b.dataset.cpwa){ const c=CLIENTS.find(x=>x.token===b.dataset.cpwa); if(!c) return;
     const msg=["أهلًا 👋","هذا رابط متابعة مشاريعك مع Remotion — يمكنك من خلاله الاطلاع على جميع الأعمال وحالتها وعدد الفيديوهات وروابط التسليم:","",cpUrl(c.token),"","— Remotion"].join("\n");
     window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank"); }
@@ -1916,9 +1918,13 @@ $("#cpBody").addEventListener("click",async e=>{ const b=e.target.closest("butto
   if(b.dataset.cpdel){ if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="متأكد؟"; setTimeout(()=>{ b.dataset.sure=""; b.textContent="مسح"; },3000); return; }
     const t=b.dataset.cpdel; quick("client_delete",{token:t},()=>{ CLIENTS=CLIENTS.filter(x=>x.token!==t); },"تم الحذف"); }
 });
+const PT_WM=`<span class="wm logo" aria-label="Remotion">Remoti<svg class="o" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wmgC" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1FE6EA"/><stop offset=".55" stop-color="#0E94EA"/><stop offset="1" stop-color="#055EF6"/></linearGradient></defs><circle cx="50" cy="50" r="40.3" fill="none" stroke="url(#wmgC)" stroke-width="19.4"/></svg>n</span>`;
 // --- client portal (client side): ?c=<token> → read-only view, no PIN, no money
 async function portalInit(t){
   document.title="Remotion — Client space"; const P=$("#portal");
+  if(/[?&]v=2/.test(location.search)){   // the new screening room, shown only on preview links for now
+    try{ await new Promise((ok,no)=>{ const s=document.createElement("script"); s.src="/projects/portal.js?v=1"; s.onload=ok; s.onerror=no; document.head.appendChild(s); });
+      return RmPortal.start({token:t,API,L,LANG,setLang,root:P,isDone,stageOf,clean:rpTitle,wordmark:PT_WM}); }catch(e){ console.log(e); } }
   P.innerHTML=`<div class="pt-err">${L("… جارٍ التحميل","Loading…")}</div>`;
   try{ const r=await (await fetch(API,{method:"POST",credentials:"omit",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"portal",token:t})})).json();
     if(!r.ok) throw new Error(r.error||"error"); renderPortal(r.portal); }
@@ -1938,7 +1944,7 @@ function renderPortal(d){
       ${u?`<a class="pt-dl" href="${esc(u)}" target="_blank" rel="noopener">${L("📦 افتح ملفات التسليم","Open delivery")}</a>`:""}</div>`; };
   const ic=(p)=>`<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   $("#portal").innerHTML=`<div class="pt-wrap">
-    <div class="pt-head"><span class="wm logo" aria-label="Remotion">Remoti<svg class="o" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="wmgC" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1FE6EA"/><stop offset=".55" stop-color="#0E94EA"/><stop offset="1" stop-color="#055EF6"/></linearGradient></defs><circle cx="50" cy="50" r="40.3" fill="none" stroke="url(#wmgC)" stroke-width="19.4"/></svg>n</span>
+    <div class="pt-head">${PT_WM}
       <button class="lang-btn pt-lang" type="button" onclick="setLang(LANG==='en'?'ar':'en')">${LANG==="en"?"عربي":"English"}</button><div class="pt-hi"><span>${L("مساحة العميل","Client space")}</span><b>${esc(q)}</b></div></div>
     <div class="pt-stats">
       <div class="pt-stat"><div class="l">${L("المشاريع","Projects")}</div><div class="v">${its.length}</div></div>
