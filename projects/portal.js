@@ -218,8 +218,8 @@ const start = o => {
   function build(media) {
     const q = D.name, its = D.items || [], seen = {}; FILMS = []; DOCS = [];
     const order = its.slice().sort((a, b) => (+b.deliveredAt || 0) - (+a.deliveredAt || 0) || String(b.due || "").localeCompare(String(a.due || "")));
-    order.forEach(p => { const list = (media && media[p.id]) || [], v = list.filter(x => x.k === "v"), name = clean(p, q);
-      p.label = name; p.films = []; p.docs = [];
+    order.forEach(p => { const list = (media && media[p.id]) || [], v = list.filter(x => x.k === "v"), tag = media && media._n && media._n[p.id], name = tag && tag.t || clean(p, q);   // the folder's own name on Drive comes first
+      if (p.type === undefined) p.type = p.name || ""; p.name = tag && tag.p && tag.p !== name ? tag.p : p.type; if (media && media._l && media._l[p.id]) p.delivery = media._l[p.id]; p.label = name; p.films = []; p.docs = [];
       v.forEach(x => { if (seen[x.i]) return; seen[x.i] = 1; const raw = String(x.n).replace(/\.\w+$/, ""), t = /^\d{1,4}$/.test(raw.trim()) ? L("فيديو", "Video") + " " + raw.trim() : /[0-9a-f]{8}[-_][0-9a-f]{4}|^(hf|img|vid|dsc|mvi|pxl|gx|screen)[ _-]?\d{4,}|^\d{8,}/i.test(raw) ? name + (v.length > 1 ? " " + (v.indexOf(x) + 1) : "") : nice(x.n); const f = { ...x, pid: p.id, title: v.length === 1 && !latin(name) ? name : t || name, proj: v.length === 1 && !latin(name) ? (p.name || "") : name, date: p.deliveredAt || p.due, done: isDone(p) }; p.films.push(f); FILMS.push(f); });
       list.filter(x => x.k === "p" || x.k === "i").forEach(x => { if (!seen[x.i]) { seen[x.i] = 1; const d = { ...x, title: nice(x.n), proj: name, r: 16 / 9 }; p.docs.push(d); DOCS.push(d); } }); p.docs.sort((a, b) => (a.k === "p" ? 0 : 1) - (b.k === "p" ? 0 : 1)); });
   }
@@ -322,7 +322,8 @@ const start = o => {
   /* ---------- run ---------- */
   (async () => {
     const key = "rm_pm_" + o.token, old = ls(key); let shown = null;
-    const media = api({ action: "portal_media" }).then(r => { ls(key, r.media); return r.media; }).catch(e => { console.log("media", e); return null; });
+    const take = r => { const m = { ...r.media, _n: r.names || {}, _l: r.links || {} }; ls(key, m); return m; }; let age = 0, seenAt = Date.now();
+    const media = api({ action: "portal_media" }).then(r => { age = +r.age || 0; return take(r); }).catch(e => { console.log("media", e); return null; });
     try { D = (await api({ action: "portal" })).portal; } catch (e) { inn.remove(); root.querySelector("#cnPage").innerHTML = `<div class="pt-err">${/NOT_FOUND/.test(String(e && e.message)) ? L("هذا الرابط غير فعّال — اطلب رابطًا جديدًا.", "This link is no longer active — ask for a new one.") : L("تعذّر الاتصال الآن — حاول تحديث الصفحة.", "Couldn't connect — please refresh.")}</div>`; return; }
     document.title = D.name + " × Remotion"; $("#cnFoot").hidden = false; rate(); if (url(D.drive)) $("#cnFoot nav").insertAdjacentHTML("beforeend", `<a href="${esc(url(D.drive))}" target="_blank" rel="noopener"><bdi>${L("كل الملفات على Drive", "All files on Drive")}</bdi></a>`); const w = $("#cnWith"); if (w && !again) { w.innerHTML = `<bdi>${esc(D.name)}</bdi><span>×</span><b style="font-weight:600">Remotion</b>`; w.hidden = false; }
     const settle = f => { if (!f.look) { f.late = true; f.look = { src: "", c: [14, 100, 190] }; f.r = f.w && f.h ? f.w / f.h : 9 / 16; f.col = "14,110,220"; } };
@@ -330,6 +331,9 @@ const start = o => {
     const draw = async m => { build(m); page(); await Promise.race([Promise.all(DOCS.map(async x => { const v = await look("https://lh3.googleusercontent.com/d/" + x.i + "=w1000"); if (v) { x.src = v.src; x.r = Math.min(2.4, Math.max(.6, v.w / v.h)); } })), sleep(6000)]); await ensure(D.items.flatMap(p => (p.films || []).length > 4 ? p.films.slice(0, 12) : p.films || [])); films(); shown = JSON.stringify(m); };
     build(old); page(); films(true); const first = old ? draw(old) : null; await sleep(Math.max(0, least - (Date.now() - t0))); lens(); turnDials(); await first;
     const now = await media; if (now && JSON.stringify(now) !== shown) { while (PL && PL.classList.contains("on")) await sleep(500); const y = scrollY; await draw(now); scrollTo(0, y); } else if (!now && !old) films();
+    // Drive may have changed since that list was made: look again quietly, and when the client comes back to the page
+    const fresh = async () => { seenAt = Date.now(); let m = null; try { m = take(await api({ action: "portal_media", fresh: 1 })); } catch (e) { console.log("fresh", e); } if (!m || JSON.stringify(m) === shown) return; while (PL && PL.classList.contains("on")) await sleep(500); const y = scrollY; await draw(m); scrollTo(0, y); };
+    if (now && age > 9e4) fresh(); addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - seenAt > 12e4) fresh(); });
     if (o.rate) { say(); setTimeout(say, 900); }   // opened from "ask for a rating"
   })();
 };
