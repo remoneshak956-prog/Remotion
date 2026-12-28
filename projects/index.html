@@ -132,6 +132,15 @@ tr:last-child td{border-bottom:0}
 .prog{display:flex;align-items:center;gap:10px;min-width:120px}
 .bar{flex:1;height:6px;background:var(--line2);border-radius:99px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+/* several videos: the line moves one video at a time */
+.vp{min-width:150px}.vp-t{position:relative;display:flex;gap:3px;height:9px}.vp-t i{flex:1;min-width:0;border-radius:3px;background:var(--line2);transition:background .15s}.vp-t i.on{background:var(--accent)}.vp-t i:first-of-type{border-start-start-radius:9px;border-end-start-radius:9px}.vp-t i:last-of-type{border-start-end-radius:9px;border-end-end-radius:9px}
+.vp-t.many{gap:0;background:var(--line2);border-radius:9px;overflow:hidden}.vp-t.many i{flex:none;border-radius:9px}
+.vp-l{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.vp.ed .vp-t{height:24px;padding:6px 0;box-sizing:border-box;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}.vp.ed .vp-t.many{background:linear-gradient(var(--line2),var(--line2)) center/100% 12px no-repeat;border-radius:0;overflow:visible}.vp.ed .vp-l{margin-top:2px}
+.vp input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none!important}.vp-t:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:3px;border-radius:9px}
+.vp-l button{width:30px;height:30px;flex:none;border:1px solid var(--line2);border-radius:50%;background:var(--surface2);color:var(--text);font:600 17px/1 "Poppins",sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}.vp-l button:hover:not(:disabled){border-color:var(--accent)}.vp-l button:disabled{opacity:.35;cursor:default}
+.vp.big .vp-t{height:32px;gap:4px}.vp.big .vp-l{font-size:15px}.vp.big .vp-l button{width:36px;height:36px;font-size:20px}@media(pointer:coarse){.vp.ed .vp-l button{width:38px;height:38px}.vp.ed .vp-t{height:34px;padding:11px 0}}
+.member .modal .vp,.member .modal .vp *{pointer-events:auto;opacity:1}.vp .vp-t input[type=range][data-qp],.vp .vp-t input[type=range]{opacity:0!important}
 .prog span{font-family:"Poppins";font-size:12px;font-weight:600;width:36px;direction:ltr;text-align:left}
 .due{font-family:"Poppins";font-size:13px;direction:ltr;text-align:right;white-space:nowrap}
 .due-rel{font-size:11.5px;margin-top:2px;color:var(--muted)}
@@ -1161,7 +1170,7 @@ select.qs{background:var(--surface2);border:1px solid var(--line2);color:var(--t
       <div class="fld full"><label>المسؤول عن المشروع <span class="en">Assigned to — يمكن اختيار أكثر من شخص</span></label>
         <div class="picker" id="whoPicker"></div>
       </div>
-      <div class="fld full"><label>نسبة الإنجاز <span class="en">Progress — <span class="rangeval" id="pv">0%</span></span></label><input type="range" name="progress" min="0" max="100" step="5" value="0" id="pr"></div>
+      <div class="fld full"><label>الإنجاز <span class="en">Progress</span> <span class="rangeval" id="pv" data-notr="1">0%</span></label><div id="prBox" data-notr="1"><input type="range" name="progress" min="0" max="100" step="5" value="0" id="pr"></div></div>
       <div class="fld"><label>موعد التسليم <span class="en">Deadline</span></label><input type="date" name="due"></div>
       <div class="fld"><label>عدد الفيديوهات <span class="en">Qty — videos</span></label><input type="number" name="qty" min="0" step="1" inputmode="numeric" placeholder="مثال: 3"></div>
       <div class="fld money-only"><label>هل تم استلام المبلغ؟ <span class="en">Payment status</span></label>
@@ -1360,7 +1369,32 @@ function dlvCell(p){
   return `<div class="dlv-cell">${main}${cp}</div><div class="dlv-by">${esc(p.deliveredBy||"")}${when?" · "+when:""}</div>`;
 }
 document.addEventListener("click",e=>{const a=e.target.closest("[data-dlvseen]"); if(!a||ROLE!=="owner") return; const p=items.find(x=>x.id===a.dataset.dlvseen); if(!p) return; const s=dlvSeen(); s[p.id]=+p.deliveredAt||Date.now(); try{localStorage.setItem("rm_dlv_seen",JSON.stringify(s))}catch{} setTimeout(render,0);},true);
-function progCell(p){const v=Math.max(0,Math.min(100,+p.progress||0));return `<div class="prog"><div class="bar"><i style="width:${v}%"></i></div><span>${v}%</span></div>`}
+// ===== Progress counted in videos (a project with more than one) — still stored as a percentage =====
+const vPct=(n,N)=>n<=0?0:n>=N?100:Math.min(99,Math.max(1,Math.round(n/N*100)));
+const vDone=(v,N)=>v<=0?0:v>=100?N:Math.min(N-1,Math.round(v*N/100));
+const vText=(n,N)=>LANG==="en"?`${n} of ${N} videos`:`${n} من ${N} ${N>=3&&N<=10?"فيديوهات":"فيديو"}`;
+const vBar=(n,N)=>N>24?`<i class="on" style="width:${n/N*100}%"></i>`:Array.from({length:N},(_,k)=>`<i${k<n?' class="on"':""}></i>`).join("");
+// inp: attributes of the hidden range (keyboard + the value); without it the line is only shown
+function vLine(n,N,inp,cls){ return `<div class="vp${inp?" ed":""} ${cls||""}" data-notr="1"><div class="vp-t${N>24?" many":""}">${vBar(n,N)}${inp?`<input type="range" min="0" max="${N}" step="1" value="${n}" aria-label="${L("الفيديوهات المنجزة","Videos finished")}" aria-valuetext="${vText(n,N)}" ${inp}>`:""}</div><div class="vp-l">${inp?`<button type="button" data-vp="-1" aria-label="${L("فيديو أقل","One less")}"${n<=0?" disabled":""}>−</button>`:""}<span>${vText(n,N)}</span>${inp?`<button type="button" data-vp="1" aria-label="${L("فيديو إضافي","One more")}"${n>=N?" disabled":""}>+</button>`:""}</div></div>`; }
+function vPaint(box){ const r=box.querySelector("input"), n=+r.value, N=+r.max, t=box.querySelector(".vp-t"); t.querySelectorAll("i").forEach((x,k)=>N>24?x.style.width=n/N*100+"%":x.classList.toggle("on",k<n)); box.querySelector(".vp-l span").textContent=vText(n,N); r.setAttribute("aria-valuetext",vText(n,N)); const [a,b]=box.querySelectorAll("[data-vp]"); a.disabled=n<=0; b.disabled=n>=N; }
+function vSet(r,n){ n=Math.max(0,Math.min(+r.max,n)); if(+r.value===n) return false; r.value=n; r.dispatchEvent(new Event("input",{bubbles:true})); return true; }
+let VBUSY=0;
+{ let drag=null; const commit=r=>{ VBUSY=0; if(r.isConnected||!r.dataset.qp) return r.dispatchEvent(new Event("change",{bubbles:true})); const p=items.find(x=>x.id===r.dataset.qp); if(p) quickSave(p.id,p.stage,vPct(+r.value,+r.max)); };
+  const at=(t,e)=>{ const b=t.getBoundingClientRect(), x=getComputedStyle(t).direction==="rtl"?b.right-e.clientX:e.clientX-b.left; return Math.ceil(x/b.width*+t.querySelector("input").max-.001); };
+  document.addEventListener("pointerdown",e=>{ const t=e.target.closest&&e.target.closest(".vp.ed .vp-t"); if(!t||e.button) return; const r=t.querySelector("input"); drag={t,r,from:+r.value}; VBUSY=1; try{ t.setPointerCapture(e.pointerId); }catch{} vSet(r,at(t,e)); });
+  document.addEventListener("pointermove",e=>{ if(drag) vSet(drag.r,at(drag.t,e)); });
+  const end=e=>{ if(!drag) return; const {r,from}=drag; drag=null; if(e.type==="pointercancel"){ VBUSY=0; vSet(r,from); } else if(+r.value!==from) commit(r); else VBUSY=0; };
+  document.addEventListener("pointerup",end); document.addEventListener("pointercancel",end);
+  const wait=new Map(); document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-vp]"); if(!b) return; const r=b.closest(".vp").querySelector("input"); if(!vSet(r,+r.value+ +b.dataset.vp)) return; VBUSY=1; clearTimeout(wait.get(r)); wait.set(r,setTimeout(()=>{ wait.delete(r); commit(r); },700)); });
+  document.addEventListener("input",e=>{ const b=e.target.closest&&e.target.closest(".vp"); if(b) vPaint(b); });
+}
+// the project window: the line follows the number of videos while it is being typed
+const fQty=()=>qtyOf({qty:F.qty.value,details:F.details.value});
+let PG0={v:0,N:0}, PGB={v:0,n:0,N:0};   // as opened · as last moved by hand
+function setProg(v,keep){ const N=fQty(), b=$("#prBox"); v=Math.max(0,Math.min(100,+v||0)); if(!keep){ PG0={v,N}; PGB={v,n:vDone(v,N),N}; }
+  b.innerHTML=N>1?vLine(vDone(v,N),N,'name="progress" id="pr"',"big"):`<input type="range" name="progress" min="0" max="100" step="5" value="${v}" id="pr">`; $("#pv").textContent=N>1?"":$("#pr").value+"%"; }
+const getProg=()=>{ const r=$("#pr"), N=+r.max, v=+r.value||0; if(!r.closest(".vp")) return v; return PG0.N===N&&v===vDone(PG0.v,N)?PG0.v:vPct(v,N); };
+function progCell(p){ const N=qtyOf(p); if(N>1) return vLine(vDone(+p.progress||0,N),N); const v=Math.max(0,Math.min(100,+p.progress||0));return `<div class="prog"><div class="bar"><i style="width:${v}%"></i></div><span>${v}%</span></div>`}
 function dueCell(p){
   if(!p.due) return `<span style="color:var(--dim)">—</span>`;
   if(atClient(p)){const d0=new Date(p.due+"T00:00:00").toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"});return `<div class="due">${d0}</div><div class="due-rel wait">بانتظار ملاحظات العميل</div>`;}
@@ -1453,7 +1487,7 @@ function cardHTML(p){
 // --- clicks
 document.addEventListener("click",async e=>{
   const c=e.target.closest(".copy"); if(c){e.stopPropagation();try{await navigator.clipboard.writeText(c.dataset.copy);toast("تم النسخ ✓")}catch{toast("تعذّر النسخ")}return}
-  if(e.target.closest("a")) return; if(e.target.closest("[data-qs],[data-qp],.qp,#cbBox")) return;
+  if(e.target.closest("a")) return; if(e.target.closest("[data-qs],[data-qp],.qp,.vp.ed,#cbBox")) return;
   const r=e.target.closest("[data-id]"); if(r) openModal(items.find(p=>p.id===r.dataset.id));
 });
 
@@ -1536,7 +1570,7 @@ function openModal(p){
   { const g=p&&!(+p.qty)?qtyOf(p):0; F.qty.placeholder=g?(LANG==="en"?`From brief: ${g}`:`من البريف: ${g}`):(LANG==="en"?"e.g. 3":"مثال: 3"); }
   picked=splitNames(d.name); renderPicker();
   FEES=feesOf(p); whoPicked=p?splitNames(d.assignee):(ROLE==="owner"?[]:[ME]); renderWho();
-  $("#pv").textContent=(F.progress.value||0)+"%";
+  setProg(d.progress);
   $("#updated").textContent="";
   if(p&&p.updatedAt){const t=new Date(p.updatedAt).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
     $("#updated").textContent=`آخر تعديل: ${t}`;
@@ -1566,14 +1600,15 @@ $("#addBtn").onclick=()=>openModal(null);
 $("#cancel").onclick=closeModal;
 $("#ov").addEventListener("mousedown",e=>{if(e.target.id==="ov")closeModal()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
-$("#pr").addEventListener("input",()=>$("#pv").textContent=$("#pr").value+"%");
-F.stage.addEventListener("change",()=>{if(F.stage.value==="done"){F.progress.value=100;$("#pv").textContent="100%"}});
+$("#prBox").addEventListener("input",()=>{ const r=$("#pr"); const m=!!r.closest(".vp"); $("#pv").textContent=m?"":r.value+"%"; PGB={v:getProg(),n:+r.value,N:m?+r.max:0}; });
+["qty","details"].forEach(k=>F.elements[k].addEventListener("input",()=>{ const r=$("#pr"), N=fQty(), was=r.closest(".vp")?+r.max:1; if((N>1?N:1)===was) return; setProg(PGB.N>1&&N>1?vPct(Math.min(PGB.n,N),N):PGB.v,true); }));
+F.stage.addEventListener("change",()=>{if(F.stage.value==="done"){setProg(100,true); PGB={v:100,n:fQty(),N:fQty()}}});
 F.paid.addEventListener("input",()=>{const t=+F.total.value||0,pd=+F.paid.value||0;if(t&&pd>=t)F.pay.value="paid";else if(pd>0)F.pay.value="deposit"});
 
 F.addEventListener("submit",async e=>{
   e.preventDefault();
   // team members: only stage + progress, through their own action
-  if(ROLE==="member"){ if(!editing) return closeModal(); const id=editing.id, st=F.stage.value, pg=+F.progress.value||0, now=Date.now(), same=st===editing.stage&&pg===(+editing.progress||0);
+  if(ROLE==="member"){ if(!editing) return closeModal(); const id=editing.id, st=F.stage.value, pg=getProg(), now=Date.now(), same=st===editing.stage&&pg===(+editing.progress||0);
     closeModal(); if(same) return;
     quick("progress",{id,stage:st,progress:pg},()=>{ const it=items.find(x=>x.id===id); if(it){ it.stage=st; it.progress=pg; it.updatedAt=now; it.updatedBy=ME; } }); return; }
   addCustom();
@@ -1582,7 +1617,7 @@ F.addEventListener("submit",async e=>{
   o.name=picked.join(" + ");
   addWho(); o.assignee=whoPicked.join(" + ");
   if(!o.assignee){ toast("اختر المسؤول عن المشروع"); return; }
-  o.qty=F.qty.value===""?"":Math.max(0,Math.round(+F.qty.value)); o.progress=+F.progress.value||0; o.total=F.total.value===""?null:+F.total.value; o.paid=F.paid.value===""?null:+F.paid.value;
+  o.qty=F.qty.value===""?"":Math.max(0,Math.round(+F.qty.value)); o.progress=getProg(); o.total=F.total.value===""?null:+F.total.value; o.paid=F.paid.value===""?null:+F.paid.value;
   o.updatedAt=Date.now(); o.updatedBy=ME; if($("#cbRevMax")) o.revMax=$("#cbRevMax").value===""?"":Math.max(0,+$("#cbRevMax").value||0);
   const id=editing?editing.id:("p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   if(!editing) o.createdAt=Date.now();
@@ -2407,11 +2442,11 @@ const TEAM_HAS_LEAD=()=>ROLE==="member"?true:(TEAM||[]).some(t=>t.role==="lead")
 // 3) quick stage + progress from the table (team)
 function quickCells(p){ const v=Math.max(0,Math.min(100,+p.progress||0));
   return `<select class="qs" data-qs="${esc(p.id)}">${STAGES.map(s=>`<option value="${s.k}"${s.k===p.stage?" selected":""}>${esc(L(s.ar,s.en))}</option>`).join("")}</select>${rvBadge(p)}`; }
-function quickProg(p){ const v=Math.max(0,Math.min(100,+p.progress||0)); return `<div class="qp"><input type="range" min="0" max="100" step="5" value="${v}" data-qp="${esc(p.id)}"><span>${v}%</span></div>`; }
+function quickProg(p){ const N=qtyOf(p); if(N>1) return vLine(vDone(+p.progress||0,N),N,`data-qp="${esc(p.id)}"`); const v=Math.max(0,Math.min(100,+p.progress||0)); return `<div class="qp"><input type="range" min="0" max="100" step="5" value="${v}" data-qp="${esc(p.id)}"><span>${v}%</span></div>`; }
 function quickSave(id,stage,progress){ const now=Date.now(); quick("progress",{id,stage,progress},()=>{ const it=items.find(x=>x.id===id); if(it){ it.stage=stage; it.progress=progress; it.updatedAt=now; it.updatedBy=ME; } },L("تم التحديث ✓","Updated ✓")); }
 document.addEventListener("change",e=>{ const s=e.target.closest("[data-qs]"), r=e.target.closest("[data-qp]"); if(!s&&!r) return; const id=(s||r).dataset.qs||(s||r).dataset.qp, p=items.find(x=>x.id===id); if(!p) return;
-  let st=p.stage, pg=+p.progress||0; if(s){ st=s.value; if(st==="done") pg=100; } if(r) pg=+r.value; quickSave(id,st,pg); });
-document.addEventListener("input",e=>{ const r=e.target.closest("[data-qp]"); if(r&&r.nextElementSibling) r.nextElementSibling.textContent=r.value+"%"; });
+  let st=p.stage, pg=+p.progress||0; if(s){ st=s.value; if(st==="done") pg=100; } if(r) pg=r.closest(".vp")?vPct(+r.value,+r.max):+r.value; if(!s&&pg===(+p.progress||0)) return; quickSave(id,st,pg); });
+document.addEventListener("input",e=>{ const r=e.target.closest("[data-qp]"); if(r&&!r.closest(".vp")&&r.nextElementSibling) r.nextElementSibling.textContent=r.value+"%"; });
 
 // 8) payouts: request + statement
 function payReq(){ const un=PAYOUTS.filter(p=>!p.paidAt); if(!un.length){ toast(L("مفيش مستحقات متبقية","Nothing outstanding")); return; }
@@ -3010,7 +3045,7 @@ if(!document.documentElement.classList.contains("portal")) PIN=load("rm_pin");
 if(PIN){ const c=load("rm_cache"); if(c){ try{ applyRes(JSON.parse(c)); $("#gate").classList.add("hide"); setSync("","جارٍ التحديث…"); }catch(e){} } enter(); }
 { const f=renderStats; renderStats=function(){ const o=$("#stBox .st-bars"), x=o&&o.offsetParent?o.scrollLeft:null; f(); const n=$("#stBox .st-bars"); if(n) n.scrollLeft=x==null?n.scrollWidth:x; }; }   // newest month in view; keep the place on refresh
 const fitDoc=()=>document.documentElement.style.setProperty("--pz",Math.min(1,(document.documentElement.clientWidth-66)/794).toFixed(3)); fitDoc(); addEventListener("resize",fitDoc);
-setInterval(()=>{ if(PIN && !$("#ov").classList.contains("show") && document.visibilityState==="visible") refresh(); },20000);
+setInterval(()=>{ if(PIN && !VBUSY && !$("#ov").classList.contains("show") && document.visibilityState==="visible") refresh(); },20000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&PIN)refresh()});
 
 // ===== installable app =====
