@@ -3052,6 +3052,8 @@ if(PIN){ const c=load("rm_cache"); if(c){ try{ applyRes(JSON.parse(c)); $("#gate
 const fitDoc=()=>document.documentElement.style.setProperty("--pz",Math.min(1,(document.documentElement.clientWidth-66)/794).toFixed(3)); fitDoc(); addEventListener("resize",fitDoc);
 setInterval(()=>{ if(PIN && !VBUSY && !$("#ov").classList.contains("show") && document.visibilityState==="visible") refresh(); },20000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&PIN)refresh()});
+// While the owner's dashboard is open, look at every client's Drive folder now and then: portals stay up to date and a new or moved folder finds its project
+{ let on=false; const look=async()=>{ if(on||ROLE!=="owner"||!PIN||document.hidden||Date.now()-(+load("rm_dl")||0)<9e5) return; on=true; store("rm_dl",Date.now()); try{ for(const c of CLIENTS.filter(c=>c.drive)) await call({action:"portal_media",token:c.token,fresh:1}); }catch(e){ console.log("drive",e); } on=false; }; setTimeout(look,9000); setInterval(look,60000); }
 
 // ===== installable app =====
 (function(){ if(document.documentElement.classList.contains("portal")) return;
