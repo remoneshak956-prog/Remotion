@@ -390,8 +390,9 @@ body.v-page:not(.team) .wrap>*:not(header):not(.nav):not(.banner):not(.page.on),
 .ptable tr.done td{opacity:.45}
 .left-n{font-size:11.5px;color:var(--muted);margin-inline-start:6px}
 .fin-grid.b5{grid-template-columns:repeat(5,1fr)} .fin-t.var .v{color:#FF6FAE}
-.fin-grid.b6{grid-template-columns:repeat(6,1fr)} .fin-t.sav .v{color:var(--green)} .t-sub{color:var(--dim);font-size:11.5px;margin-top:4px}
-@media(max-width:1300px){.fin-grid.b6{grid-template-columns:repeat(3,1fr)}}
+.no-daily .daily{display:none!important}
+.fin-grid.b6{grid-template-columns:repeat(6,1fr)} .no-daily .fin-grid.b6{grid-template-columns:repeat(5,1fr)} .fin-t.sav .v{color:var(--green)} .t-sub{color:var(--dim);font-size:11.5px;margin-top:4px}
+@media(max-width:1300px){.fin-grid.b6{grid-template-columns:repeat(3,1fr)}}@media(max-width:900px){.no-daily .fin-grid.b6{grid-template-columns:repeat(2,1fr)}.no-daily .fin-grid.b6 .left{grid-column:1/-1}}
 .goal{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:6px}
 .goal .g-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .goal .g-top b{font-size:14px}.goal .g-num{font-family:Poppins;font-size:13px;color:var(--muted);direction:ltr;unicode-bidi:isolate}
@@ -853,7 +854,7 @@ select.qs{background:var(--surface2);border:1px solid var(--line2);color:var(--t
     <section class="panel">
       <div class="fin-h"><div><b>بالتواريخ</b> <span class="en">Cash flow by date</span></div><span class="per" id="plNeed"></span></div>
       <table class="ptable"><thead><tr><th>اليوم</th><th>البند</th><th>المبلغ</th><th>الرصيد بعدها</th></tr></thead><tbody id="plTime"></tbody></table>
-      <div class="t-sub">الطعام والوقود والمصروفات اليومية غير محسوبة هنا لأنها تُصرف على مدار الشهر.</div>
+      <div class="t-sub daily">الطعام والوقود والمصروفات اليومية غير محسوبة هنا لأنها تُصرف على مدار الشهر.</div>
     </section>
 
     <section class="panel">
@@ -870,7 +871,7 @@ select.qs{background:var(--surface2);border:1px solid var(--line2);color:var(--t
         <div class="fin-t in"><div class="l">الدخل <span class="en">Income</span></div><div class="v" id="bIn">0</div><div class="t-sub" id="bInX"></div></div>
         <div class="fin-t out"><div class="l">الثابت <span class="en">Fixed</span></div><div class="v" id="bOut">0</div></div>
         <div class="fin-t ai"><div class="l">الاشتراكات <span class="en">Subs</span></div><div class="v" id="bSubs">0</div></div>
-        <div class="fin-t var"><div class="l">مصروفات الشهر <span class="en">Spending</span></div><div class="v" id="bVar">0</div></div>
+        <div class="fin-t var daily"><div class="l">مصروفات الشهر <span class="en">Spending</span></div><div class="v" id="bVar">0</div></div>
         <div class="fin-t sav"><div class="l">الادخار <span class="en">Saved</span></div><div class="v" id="bSav">0</div></div>
         <div class="fin-t left"><div class="l">المتبقي لك <span class="en">Left</span></div><div class="v" id="bLeft">0</div></div>
       </div>
@@ -878,7 +879,7 @@ select.qs{background:var(--surface2);border:1px solid var(--line2);color:var(--t
       <div class="legend" id="bLegend"></div>
     </section>
 
-    <section class="panel">
+    <section class="panel daily">
       <div class="fin-h"><div><b>تحليل الشهر</b> <span class="en">Monthly analysis</span></div><span class="verdict" id="aVerdict"></span></div>
       <ul class="insights" id="aList"></ul>
       <div class="charts">
@@ -915,7 +916,7 @@ select.qs{background:var(--surface2);border:1px solid var(--line2);color:var(--t
       <table class="ptable"><tbody id="exBody"></tbody></table>
     </section>
 
-    <section class="panel">
+    <section class="panel daily">
       <div class="fin-h"><div><b>مصروف سريع</b> <span class="en">Quick expense</span></div><span class="per" id="spTotal"></span></div>
       <form class="row-form" id="spForm" autocomplete="off">
         <input id="spAmount" type="number" min="0" step="any" placeholder="المبلغ" required style="width:120px">
@@ -1686,7 +1687,7 @@ async function api(action,extra={}){
   return res;
 }
 function applyRes(res){
-  items=res.items||[]; PAYOUTS=res.payouts||[]; TEAM=res.team||[]; PEOPLE=res.people||[]; EXP=res.expenses||[]; SUBS=res.subs||[]; CLIENTS=res.clients||CLIENTS; ICS_KEY=res.icsKey||ICS_KEY; NOTES=res.notes||NOTES; MY_ICS=res.myIcs||MY_ICS; if(res.quotes){ QUOTES=res.quotes.filter(q=>q.id!=="pricelist"); const pl=res.quotes.find(q=>q.id==="pricelist"); if(pl&&Array.isArray(pl.sections)) PL=pl; } BUD=res.budget||[]; {const allS=res.spend||[]; SPEND=allS.filter(x=>!/^(in_|sv_|tr_)/.test(x.cat)); EXTRA=allS.filter(x=>/^in_/.test(x.cat)); SAVE=allS.filter(x=>/^sv_/.test(x.cat)); TRANS=allS.filter(x=>/^tr_/.test(x.cat));} PHONES=res.phones||{};
+  items=res.items||[]; PAYOUTS=res.payouts||[]; TEAM=res.team||[]; PEOPLE=res.people||[]; EXP=res.expenses||[]; SUBS=res.subs||[]; CLIENTS=res.clients||CLIENTS; ICS_KEY=res.icsKey||ICS_KEY; NOTES=res.notes||NOTES; MY_ICS=res.myIcs||MY_ICS; if(res.quotes){ QUOTES=res.quotes.filter(q=>q.id!=="pricelist"); const pl=res.quotes.find(q=>q.id==="pricelist"); if(pl&&Array.isArray(pl.sections)) PL=pl; } BUD=res.budget||[]; {const allS=res.spend||[]; SPEND=DAILY?allS.filter(x=>!/^(in_|sv_|tr_)/.test(x.cat)):[]; EXTRA=allS.filter(x=>/^in_/.test(x.cat)); SAVE=allS.filter(x=>/^sv_/.test(x.cat)); TRANS=allS.filter(x=>/^tr_/.test(x.cat));} PHONES=res.phones||{};
   ME=res.me||ME; if(res.pushKey) PUSHKEY=res.pushKey; if(res.inbox) INBOX=res.inbox;
   if(res.role!==ROLE){ ROLE=res.role;
     document.body.classList.toggle("team",ROLE!=="owner");
@@ -2537,6 +2538,9 @@ const cn=c=>LANG==="en"?(DICT[c[1]]||c[1]):c[1];
 $("#spCat").innerHTML=VCATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join("");
 const L=(ar,en)=>LANG==="en"?en:ar;
 let SPEND=[], BUDM="";
+// Daily spending (quick expense, spending tile, monthly analysis, the daily line of the plan) is switched off.
+// Nothing was deleted: the records are still in the Google Sheet. Set DAILY to true to bring all of it back.
+const DAILY=false; document.documentElement.classList.toggle("no-daily",!DAILY);
 const ymOf=ms=>{const d=new Date(+ms||Date.now());return ym(d)};
 const prevYM=m=>{const [y,mo]=m.split("-").map(Number);return mo===1?`${y-1}-12`:`${y}-${String(mo-1).padStart(2,"0")}`};
 const daysIn=m=>{const [y,mo]=m.split("-").map(Number);return new Date(y,mo,0).getDate()};
@@ -2844,7 +2848,7 @@ function planCalc(M,depth=0){
     if(x.cat==="credit"||x.cat==="bnpl"){ const owed=+S.ow[id]||0, mn=owed?Math.min(owed,Math.max(100,Math.round(owed*.05))):0, mode=owed?(S.cm[id]||"inst"):"inst";
       lines.push({id,dp:1,name:x.name,sub:sub+(owed?" · "+L("الحد الأدنى ","min ")+fmt(mn):""),amt:mode==="full"?owed:mode==="min"?mn:x.amount,day:x.day,cardRow:true,owed,mode}); }
     else lines.push({id,dp:FXP[x.cat]||3,name:x.name,sub,amt:x.amount,day:x.day}); });
-  const liv=livingAvg(mc); lines.push({id:"live",dp:2,name:L("طعام ووقود ومصروفات يومية","Food, fuel & daily spending"),sub:liv?L("متوسط آخر 3 أشهر","avg of last 3 months"):L("لا توجد بيانات كافية — أدخل رقمًا تقريبيًا","Not enough data — enter an estimate"),amt:liv,day:0,noDay:true,noPaid:true});
+  if(DAILY){ const liv=livingAvg(mc); lines.push({id:"live",dp:2,name:L("طعام ووقود ومصروفات يومية","Food, fuel & daily spending"),sub:liv?L("متوسط آخر 3 أشهر","avg of last 3 months"):L("لا توجد بيانات كافية — أدخل رقمًا تقريبيًا","Not enough data — enter an estimate"),amt:liv,day:0,noDay:true,noPaid:true}); }
   SUBS.forEach(x=>{ if(x.cur!==mc){others.add(x.cur);return} lines.push({id:"sb:"+x.id,dp:2,name:x.name,sub:L("اشتراك · يوم ","Subscription · day ")+x.day,amt:x.amount,day:x.day}); });
   BUD.filter(x=>x.kind==="plan"&&x.until===M).forEach(x=>lines.push({id:"cu:"+x.id,dp:+x.cat||3,name:x.name,sub:L("أضفتها أنت","added by you")+(x.note==="d"?" · "+L("يوم ","day ")+x.day:""),amt:x.amount,day:x.note==="d"?x.day:28,noDay:x.note!=="d",del:x.id}));
   // what was pushed off last month comes back this month
@@ -2915,7 +2919,7 @@ function renderPlan(){
   $("#plBody").innerHTML=h;
   // plan vs actual
   const cur0=ym(day0());
-  if(M>cur0){ $("#plCmpT").textContent=L("المخطط مقابل الفعلي","Plan vs actual"); $("#plCmp").innerHTML=`<tr><td colspan="4" style="color:var(--dim)">${L("تظهر المقارنة مع بداية الشهر — حدِّد «مدفوع» لكل بند تدفعه وسجّل مصروفاتك في «مصروفاتي».","The comparison starts once the month begins — tick “Paid” as you pay and log spending in My budget.")}</td></tr>`; }
+  if(M>cur0){ $("#plCmpT").textContent=L("المخطط مقابل الفعلي","Plan vs actual"); $("#plCmp").innerHTML=`<tr><td colspan="4" style="color:var(--dim)">${L("تظهر المقارنة مع بداية الشهر — حدِّد «مدفوع» لكل بند تدفعه.","The comparison starts once the month begins — tick “Paid” as you pay.")}</td></tr>`; }
   else {
     $("#plCmpT").textContent=M===cur0?L("المخطط مقابل الفعلي — حتى اليوم","Plan vs actual — so far"):L("المخطط مقابل الفعلي — نهاية الشهر","Plan vs actual — month end");
     const lv=lines.find(l=>l.id==="live"), sv=lines.find(l=>l.id==="sav");
@@ -2923,6 +2927,7 @@ function renderPlan(){
     const actSav=SAVE.filter(x=>x.cur===mc&&x.date.slice(0,7)===M).reduce((s,x)=>s+(x.cat==="sv_dep"?x.amount:-x.amount),0);
     const pPay=payable.reduce((s,l)=>s+l.amt,0), pLive=lv&&!lv.off?lv.amt:0;
     const rows=[[L("الالتزامات المدفوعة","Payments made"),pPay,paidSum,0],[L("طعام ووقود ومصروفات يومية","Daily spending"),pLive,actLive,-1],[L("إجمالي المصروف","Total out"),pPay+pLive,paidSum+actLive,-1],[L("الادخار","Savings"),sv&&!sv.off?sv.amt:0,actSav,1]];
+    if(!DAILY) rows.splice(1,2);
     $("#plCmp").innerHTML=rows.map(([n,p,a,dir])=>{const d=a-p, bad=dir===-1?d>0:dir===1?d<0:false;
       return `<tr><td><b>${n}</b></td><td>${fmt(p)}</td><td>${fmt(a)}</td><td><span class="${d===0?"":bad?"pl-no":"pl-ok"}">${d>0?"+":d<0?"−":""}${fmt(Math.abs(d))}</span></td></tr>`}).join("");
   }
